@@ -1,0 +1,103 @@
+name: build-and-push
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write          # izin push ke GHCR memakai GITHUB_TOKEN
+
+env:
+  REGISTRY: ghcr.io
+
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { service: backend-api,        context: ./backend-api }
+          - { service: asr-service,        context: ./asr-service }
+          - { service: frontend,           context: ./frontend }
+          - { service: summarizer-stub,    context: ./contracts/summarizer-stub }
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Nama image (huruf kecil)
+        run: echo "IMAGE=${REGISTRY}/${GITHUB_REPOSITORY_OWNER,,}/dockerlab-${{ matrix.service }}" >> "$GITHUB_ENV"
+
+      - id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.IMAGE }}
+          tags: |
+            type=sha
+            type=ref,event=tag
+            type=raw,value=latest,enable={{is_default_branch}}
+
+      - id: build
+        uses: docker/build-push-action@v6
+        with:
+          context: ${{ matrix.context }}
+          push: true
+          provenance: false          # manifest tunggal -> ukuran layer mudah dibaca
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          build-args: GIT_SHA=${{ github.sha }}
+          cache-from: type=gha,scope=${{ matrix.service }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.service }}
+
+      - name: Catat ukuran image
+        env:
+          DIGEST: ${{ steps.build.outputs.digest }}
+        run: |
+          mkdir -p sizes
+          docker pull "${IMAGE}@${DIGEST}" >/dev/null
+          unpacked=$(docker image inspect "${IMAGE}@${DIGEST}" --format '{{.Size}}')
+          compressed=$(docker manifest inspect "${IMAGE}@${DIGEST}" | jq '[.layers[].size] | add')
+          jq -n --arg svc "${{ matrix.service }}" --arg sha "${GITHUB_SHA::7}" --arg digest "$DIGEST" \
+             --argjson unpacked "$unpacked" --argjson compressed "$compressed" \
+             '{service:$svc, commit:$sha, digest:$digest, unpacked_bytes:$unpacked, compressed_bytes:$compressed}' \
+             > "sizes/${{ matrix.service }}.json"
+          {
+            echo "### ${{ matrix.service }}"
+            echo "| Ukuran terkompresi (di registry) | Ukuran terurai (di disk) |"
+            echo "|---|---|"
+            echo "| $(numfmt --to=iec --suffix=B "$compressed") | $(numfmt --to=iec --suffix=B "$unpacked") |"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: size-${{ matrix.service }}
+          path: sizes/${{ matrix.service }}.json
+
+  report:
+    needs: image
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { pattern: size-*, merge-multiple: true, path: sizes }
+      - name: Gabungkan laporan
+        run: |
+          {
+            echo "## Ringkasan ukuran image (commit ${GITHUB_SHA::7})"
+            echo "| Service | Terkompresi | Terurai |"
+            echo "|---|---|---|"
+            for f in sizes/*.json; do
+              jq -r '"| \(.service) | \(.compressed_bytes/1048576*100|round/100) MiB | \(.unpacked_bytes/1048576*100|round/100) MiB |"' "$f"
+            done
+          } | tee -a "$GITHUB_STEP_SUMMARY" > image-sizes.md
+      - uses: actions/upload-artifact@v4
+        with: { name: image-sizes, path: image-sizes.md }

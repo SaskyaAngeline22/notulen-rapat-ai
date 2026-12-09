@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Notulen Rapat Otomatis</title>
+<style>
+  :root {
+    --paper: #e8edeb; --panel: #f6f8f7; --ink: #17262e; --muted: #5b6b73; --line: #c4cfcc;
+    --steel: #2e5d78; --run: #e2a72e; --done: #3f8a6b; --fail: #b4432f; --idle: #c9d3d6;
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.55 var(--sans); }
+  main { max-width: 52rem; margin: 0 auto; padding: 2.5rem 1.25rem 4rem; }
+  h1 { font: 700 clamp(2rem, 6vw, 3.2rem)/1.05 var(--serif); margin: 0 0 .5rem; letter-spacing: -.01em; }
+  h2 { font: 700 1.25rem var(--serif); margin: 2rem 0 .5rem; }
+  .lead { max-width: 36rem; color: var(--muted); margin: 0 0 1.75rem; }
+  .drop { display: grid; gap: .75rem; padding: 1.25rem; border: 2px dashed var(--line); background: var(--panel); border-radius: 4px; }
+  .drop.over { border-color: var(--steel); }
+  input[type=file] { font: inherit; max-width: 100%; }
+  button, .btn { font: 600 1rem var(--sans); padding: .6rem 1.1rem; border: 0; border-radius: 3px; background: var(--steel); color: #fff; cursor: pointer; text-decoration: none; display: inline-block; }
+  button:hover, .btn:hover { background: #244b61; }
+  button:disabled { background: var(--muted); cursor: progress; }
+  .btn.alt { background: transparent; color: var(--steel); box-shadow: inset 0 0 0 2px var(--steel); }
+  :focus-visible { outline: 3px solid var(--run); outline-offset: 2px; }
+  #msg { min-height: 1.5rem; color: var(--fail); margin: .75rem 0 0; }
+  progress { width: 100%; height: .6rem; accent-color: var(--steel); }
+  .rail { display: grid; grid-template-columns: repeat(4, 1fr); gap: .4rem; margin: 1.5rem 0 .25rem; }
+  .step { padding: .5rem .6rem; font-size: .85rem; border-radius: 2px; background-color: var(--idle);
+          background-image: repeating-linear-gradient(90deg, rgba(0,0,0,.1) 0 2px, transparent 2px 9px); }
+  .step.active { background-color: var(--run); } .step.complete { background-color: var(--done); color: #fff; }
+  .step.failed { background-color: var(--fail); color: #fff; }
+  .meta { color: var(--muted); font-size: .9rem; }
+  .result { background: var(--panel); border: 1px solid var(--line); padding: 1rem 1.25rem; border-radius: 4px; margin-top: 1rem; }
+  table { border-collapse: collapse; width: 100%; font-size: .95rem; }
+  th, td { text-align: left; padding: .4rem .6rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+  details { margin-top: 1rem; } summary { cursor: pointer; font-weight: 600; }
+  .transcript { white-space: pre-wrap; max-height: 20rem; overflow: auto; margin-top: .5rem; font-size: .95rem; }
+  .actions { display: flex; gap: .6rem; flex-wrap: wrap; margin-top: 1rem; }
+  [hidden] { display: none !important; }
+  @media (max-width: 36rem) { .rail { grid-template-columns: 1fr 1fr; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Notulen rapat otomatis</h1>
+  <p class="lead">Unggah rekaman rapat. Anda akan menerima transkrip, ringkasan, keputusan, dan daftar tindak lanjut yang bisa diunduh.</p>
+
+  <form id="f" class="drop">
+    <label for="file">Pilih berkas audio (wav, mp3, m4a, ogg, flac, webm, mp4; maks. 200 MB)</label>
+    <input id="file" name="file" type="file" accept="audio/*,video/mp4,.m4a,.opus,.webm" required>
+    <progress id="up" value="0" max="100" hidden></progress>
+    <div><button id="go" type="submit">Unggah dan proses</button></div>
+  </form>
+  <div id="msg" role="status"></div>
+
+  <section id="job" hidden>
+    <h2 id="title"></h2>
+    <div class="rail" aria-label="Tahap pemrosesan">
+      <div class="step" data-s="queued">Antre</div>
+      <div class="step" data-s="transcribing">Transkripsi</div>
+      <div class="step" data-s="summarizing">Peringkasan</div>
+      <div class="step" data-s="done">Selesai</div>
+    </div>
+    <p class="meta" id="meta"></p>
+
+    <div id="out" class="result" hidden>
+      <h2 style="margin-top:0">Ringkasan</h2><p id="summary"></p>
+      <h2>Keputusan</h2><ul id="decisions"></ul>
+      <h2>Tindak lanjut</h2>
+      <table><thead><tr><th>Tugas</th><th>PIC</th><th>Tenggat</th></tr></thead><tbody id="items"></tbody></table>
+      <details><summary>Transkrip lengkap</summary><div class="transcript" id="transcript"></div></details>
+      <div class="actions">
+        <a class="btn" id="dl-md" download>Unduh Markdown</a>
+        <a class="btn alt" id="dl-docx" download>Unduh Word</a>
+      </div>
+    </div>
+  </section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const ORDER = ["queued", "transcribing", "summarizing", "done"];
+let timer = null;
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function render(j) {
+  $("job").hidden = false;
+  $("title").textContent = j.filename || j.id;
+  const idx = ORDER.indexOf(j.status);
+  document.querySelectorAll(".step").forEach(el => {
+    const i = ORDER.indexOf(el.dataset.s);
+    el.className = "step" + (j.status === "failed" ? (i === 0 ? " complete" : "") :
+      i < idx || j.status === "done" ? " complete" : i === idx ? " active" : "");
+  });
+  if (j.status === "failed") {
+    document.querySelector('.step[data-s="transcribing"]').classList.add("failed");
+    $("meta").textContent = "Gagal: " + (j.error || "kesalahan tidak diketahui") + ". Periksa berkas lalu unggah ulang.";
+  } else if (j.audio_seconds) {
+    $("meta").textContent = `Audio ${Math.round(j.audio_seconds)} dtk, ditranskripsi dalam ${Math.round(j.asr_seconds)} dtk (RTF ${j.rtf}).`;
+  } else $("meta").textContent = "Pekerjaan " + j.id;
+
+  const done = j.status === "done";
+  $("out").hidden = !done;
+  if (done) {
+    $("summary").textContent = j.summary || "";
+    $("decisions").innerHTML = (j.decisions || []).map(d => `<li>${esc(d)}</li>`).join("") || "<li>Tidak ada</li>";
+    $("items").innerHTML = (j.action_items || []).map(i => {
+      i = typeof i === "string" ? {task: i} : i;
+      return `<tr><td>${esc(i.task)}</td><td>${esc(i.owner || "-")}</td><td>${esc(i.due || "-")}</td></tr>`;
+    }).join("") || '<tr><td colspan="3">Tidak ada</td></tr>';
+    $("transcript").textContent = j.transcript || "";
+    $("dl-md").href = `/api/jobs/${j.id}/export?format=md`;
+    $("dl-docx").href = `/api/jobs/${j.id}/export?format=docx`;
+  }
+  return done || j.status === "failed";
+}
+
+async function poll(id) {
+  clearTimeout(timer);
+  try {
+    const r = await fetch(`/api/jobs/${id}`);
+    if (r.status === 404) { $("msg").textContent = "Pekerjaan tidak ditemukan atau sudah kedaluwarsa."; return; }
+    if (!render(await r.json())) timer = setTimeout(() => poll(id), 1500);
+  } catch { $("msg").textContent = "Server tidak terjangkau. Mencoba lagi…"; timer = setTimeout(() => poll(id), 3000); }
+}
+
+$("f").addEventListener("submit", e => {
+  e.preventDefault();
+  const file = $("file").files[0];
+  if (!file) return;
+  $("msg").textContent = ""; $("go").disabled = true; $("up").hidden = false; $("up").value = 0;
+  const xhr = new XMLHttpRequest();          // XHR agar progres unggah bisa ditampilkan
+  xhr.open("POST", "/api/jobs");
+  xhr.upload.onprogress = ev => { if (ev.lengthComputable) $("up").value = ev.loaded / ev.total * 100; };
+  xhr.onload = () => {
+    $("go").disabled = false; $("up").hidden = true;
+    let body = {}; try { body = JSON.parse(xhr.responseText); } catch {}
+    if (xhr.status === 202) { location.hash = "job=" + body.id; poll(body.id); }
+    else $("msg").textContent = body.detail ? "Ditolak: " + body.detail : `Unggahan gagal (HTTP ${xhr.status}).`;
+  };
+  xhr.onerror = () => { $("go").disabled = false; $("up").hidden = true; $("msg").textContent = "Unggahan gagal: server tidak terjangkau."; };
+  const fd = new FormData(); fd.append("file", file); xhr.send(fd);
+});
+
+const m = location.hash.match(/job=([0-9a-f]+)/);
+if (m) poll(m[1]);
+</script>
+</body>
+</html>
