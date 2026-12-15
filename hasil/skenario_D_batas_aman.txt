@@ -1,0 +1,8 @@
+== limit 600Mi
+asr-service-7f46799b89-np9pl ready=false restarts=3 lastReason=OOMKilled
+== limit 640Mi
+asr-service-86b675fd65-lhkm4 ready=true restarts=0 lastReason=
+== limit 768Mi
+asr-service-6c866c697c-2zs6h ready=true restarts=0 lastReason=
+== limit 1Gi
+asr-service-57ff579797-msgp5 ready=true restarts=0 lastReason=

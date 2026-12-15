@@ -1,0 +1,11 @@
+k8s/base/secret.env
+.env
+*.env
+!*.env.example
+*.bak
+*.tar.gz
+*.log
+__pycache__/
+*.pyc
+.kube/
+kubeconfig*

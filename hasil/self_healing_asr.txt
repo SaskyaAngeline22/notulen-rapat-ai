@@ -1,0 +1,3 @@
+Pod lama: asr-service-7554b5dd8-xvhw4
+Pod baru: asr-service-7554b5dd8-lfjgz
+Waktu pemulihan: 17 detik (ketelitian sekitar 1-2 detik)
