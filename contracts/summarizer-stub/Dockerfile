@@ -9,7 +9,7 @@ RUN pip install -r requirements.txt
 
 FROM python:3.12-slim AS runtime
 ARG GIT_SHA=dev
-LABEL org.opencontainers.image.source="https://github.com/OWNER/dockerlab" \
+LABEL org.opencontainers.image.source="https://github.com/SaskyaAngeline22/notulen-rapat-ai" \
       org.opencontainers.image.revision="${GIT_SHA}" \
       org.opencontainers.image.title="dockerlab-summarizer-stub"
 RUN groupadd --gid 10001 app \

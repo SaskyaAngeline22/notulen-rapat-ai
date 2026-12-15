@@ -6,13 +6,14 @@ Dokumen ini harus disepakati bertiga. Perubahan di sini memengaruhi kode peran 1
 
 | Service | Port | Health | Metrik | Catatan |
 |---|---|---|---|---|
-| frontend (Nginx) | 8080 | `/healthz` | exporter sidecar `:9113/metrics` (membaca `:8081/stub_status`) | UID 101, STOPSIGNAL SIGQUIT |
-| backend-api | 8000 | `/healthz` | `/metrics` | UID 10001 |
-| asr-service | 9100 (hanya metrik) | `/metrics` | `/metrics` | UID 10001, `init: true` di compose |
-| summarizer-service | 8001 | `/healthz` | `/metrics` | dimiliki peran 1; `contracts/summarizer-stub` hanya contoh |
+| frontend (Nginx) | 8080 | `/healthz`, `/readyz` | exporter sidecar `:9113/metrics` (membaca `:8081/stub_status`) | UID 101, STOPSIGNAL SIGQUIT |
+| backend-api | 8000 | `/healthz` (liveness), `/readyz` (Redis + folder unggahan) | `/metrics` | UID 10001 |
+| asr-service | 9100 (operasional saja) | `/healthz`, `/readyz` (siap setelah model termuat) | `/metrics` | UID 10001, `init: true` di compose |
+| summarizer-service | 8001 | `/healthz`, `/readyz` | `/metrics` | dimiliki peran 1; memanggil `ollama:11434`; `contracts/summarizer-stub` hanya contoh |
+| ollama | 11434 | `ollama list` | - | LLM Qwen2.5-1.5B; model ditarik sekali oleh `ollama-pull`; volume `ollama` |
 | redis | 6379 | `redis-cli ping` | (opsional) | |
 
-Nama Service/DNS harus persis seperti tabel ini (`backend-api`, `asr-service`, `summarizer-service`, `redis`, `frontend`).
+Nama Service/DNS harus persis seperti tabel ini (`backend-api`, `asr-service`, `summarizer-service`, `ollama`, `redis`, `frontend`).
 
 ## Alur job
 
@@ -43,7 +44,7 @@ Wajib: `GET /healthz`, `GET /metrics`. Transkrip panjang dipotong per bagian di 
 
 ## Variabel lingkungan
 
-`REDIS_URL`, `UPLOAD_DIR=/data/uploads`, `MAX_UPLOAD_MB`, `SUMMARIZER_URL`, `WHISPER_MODEL`, `WHISPER_MODEL_DIR=/models`, `WHISPER_COMPUTE_TYPE`, `WHISPER_LANGUAGE`, `SHUTDOWN_MODE=requeue|drain`.
+`REDIS_URL`, `UPLOAD_DIR=/data/uploads`, `MAX_UPLOAD_MB`, `MAX_AUDIO_MINUTES=60`, `SUMMARIZER_URL`, `OLLAMA_URL`, `OLLAMA_MODEL`, `WHISPER_MODEL`, `WHISPER_MODEL_DIR=/models`, `WHISPER_COMPUTE_TYPE`, `WHISPER_LANGUAGE`, `SHUTDOWN_MODE=requeue|drain`.
 
 ## Penyimpanan bersama
 

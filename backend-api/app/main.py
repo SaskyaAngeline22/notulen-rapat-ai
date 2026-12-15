@@ -85,8 +85,20 @@ async def _get_job(job_id: str) -> dict:
 
 @app.get("/healthz")
 async def healthz():
-    await app.state.redis.ping()
+    """Liveness: proses hidup. Sengaja tidak memeriksa Redis agar Redis mati tidak memicu restart API."""
     return {"status": "ok"}
+
+
+@app.get("/readyz")
+async def readyz():
+    """Readiness: Redis terjangkau dan folder unggahan bisa ditulis."""
+    try:
+        await app.state.redis.ping()
+    except redis.RedisError:
+        return Response('{"status": "redis tidak terjangkau"}', status_code=503, media_type="application/json")
+    if not os.access(UPLOAD_DIR, os.W_OK):
+        return Response('{"status": "folder unggahan tidak bisa ditulis"}', status_code=503, media_type="application/json")
+    return {"status": "ready"}
 
 
 @app.post("/jobs", status_code=202)

@@ -1,0 +1,76 @@
+name: build-push
+
+# Membangun image tiap service, mencatat ukurannya, dan (hanya di main) mendorongnya ke GHCR.
+# Pull request: build saja, tanpa login dan tanpa push.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { service: backend-api,        context: backend-api }
+          - { service: asr-service,        context: asr-service }
+          - { service: frontend,           context: frontend }
+          - { service: summarizer-service, context: summarizer-service }
+          - { service: mlflow,             context: mlflow }
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Tentukan nama image (GHCR mewajibkan huruf kecil)
+        id: meta
+        run: |
+          owner="${GITHUB_REPOSITORY_OWNER,,}"
+          echo "image=ghcr.io/${owner}/dockerlab-${{ matrix.service }}" >> "$GITHUB_OUTPUT"
+          echo "sha=${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Build (dimuat ke runner agar ukurannya bisa diukur)
+        uses: docker/build-push-action@v6
+        with:
+          context: ${{ matrix.context }}
+          load: true
+          push: false
+          build-args: GIT_SHA=${{ steps.meta.outputs.sha }}
+          tags: |
+            ${{ steps.meta.outputs.image }}:latest
+            ${{ steps.meta.outputs.image }}:${{ steps.meta.outputs.sha }}
+          cache-from: type=gha,scope=${{ matrix.service }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.service }}
+
+      - name: Catat ukuran image
+        run: |
+          bytes=$(docker image inspect "${{ steps.meta.outputs.image }}:latest" --format '{{.Size}}')
+          mb=$(( bytes / 1024 / 1024 ))
+          mkdir -p sizes
+          echo "| ${{ matrix.service }} | \`${{ steps.meta.outputs.image }}:${{ steps.meta.outputs.sha }}\` | ${mb} MB | ${bytes} |" | tee "sizes/${{ matrix.service }}.md" >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: size-${{ matrix.service }}
+          path: sizes/${{ matrix.service }}.md
+
+      - name: Login ke GHCR
+        if: github.event_name != 'pull_request'
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Push ke GHCR
+        if: github.event_name != 'pull_request'
+        run: |
+          docker push "${{ steps.meta.outputs.image }}:latest"
+          docker push "${{ steps.meta.outputs.image }}:${{ steps.meta.outputs.sha }}"

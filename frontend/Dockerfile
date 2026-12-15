@@ -9,7 +9,7 @@ RUN find . -type f \( -name '*.html' -o -name '*.css' -o -name '*.js' \) -exec g
 # ---------- Stage 2: runtime (Nginx non-root resmi: UID 101, listen port > 1024) ----------
 FROM nginxinc/nginx-unprivileged:1.27-alpine AS runtime
 ARG GIT_SHA=dev
-LABEL org.opencontainers.image.source="https://github.com/OWNER/dockerlab" \
+LABEL org.opencontainers.image.source="https://github.com/SaskyaAngeline22/notulen-rapat-ai" \
       org.opencontainers.image.revision="${GIT_SHA}" \
       org.opencontainers.image.title="dockerlab-frontend"
 

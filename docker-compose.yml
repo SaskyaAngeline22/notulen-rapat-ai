@@ -48,6 +48,7 @@ services:
       WHISPER_COMPUTE_TYPE: int8
       WHISPER_LANGUAGE: id
       SHUTDOWN_MODE: requeue       # atau: drain (lalu naikkan stop_grace_period di bawah)
+      MAX_AUDIO_MINUTES: "60"      # job di atas batas ini ditolak dengan status failed
     volumes:
       - uploads:/data/uploads
       - models:/models
@@ -61,20 +62,48 @@ services:
     pids_limit: 200
     stop_grace_period: 45s         # mode requeue: berhenti di batas segmen berikutnya
 
-  # GANTI dengan image summarizer-service buatan peran 1 (kontrak: docs/kontrak.md)
+  # summarizer-service milik peran 1 (kontrak: docs/kontrak.md). Memanggil Ollama lewat jaringan compose.
   summarizer-service:
     <<: *hardening
-    build: ./contracts/summarizer-stub
-    image: ghcr.io/${GHCR_OWNER:-OWNER}/dockerlab-summarizer-stub:${TAG:-latest}
+    build: ./summarizer-service
+    image: ghcr.io/${GHCR_OWNER:-OWNER}/dockerlab-summarizer-service:${TAG:-latest}
     environment:
       REDIS_URL: redis://redis:6379/0
+      OLLAMA_URL: http://ollama:11434
+      OLLAMA_MODEL: qwen2.5:1.5b-instruct
     tmpfs: [/tmp]
     ports: ["127.0.0.1:8001:8001"]
     depends_on:
       redis: { condition: service_healthy }
-    mem_limit: 128m
-    cpus: 0.25
-    pids_limit: 50
+      ollama: { condition: service_healthy }
+    mem_limit: 256m
+    cpus: 0.5
+    pids_limit: 100
+    stop_grace_period: 15s         # > --timeout-graceful-shutdown (10 dtk)
+
+  # LLM lokal. Image resmi berjalan sebagai root dan menulis ke /root/.ollama, jadi tanpa read_only/cap_drop.
+  # Batas di bawah adalah NILAI AWAL untuk Qwen2.5-1.5B; ukur ulang bersama peran 1 dan peran 3.
+  ollama:
+    image: ollama/ollama:latest    # sematkan ke tag tertentu setelah build pertama berhasil
+    volumes: ["ollama:/root/.ollama"]
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    mem_limit: 3g
+    cpus: 2
+    restart: unless-stopped
+
+  # Sekali jalan: menarik model Qwen ke volume `ollama` (butuh internet pada run pertama), lalu selesai.
+  ollama-pull:
+    image: ollama/ollama:latest
+    entrypoint: ["ollama", "pull", "qwen2.5:1.5b-instruct"]
+    environment:
+      OLLAMA_HOST: http://ollama:11434
+    depends_on:
+      ollama: { condition: service_healthy }
+    restart: "no"
 
   frontend:
     <<: *hardening
@@ -111,3 +140,4 @@ services:
 volumes:
   uploads:
   models:
+  ollama:

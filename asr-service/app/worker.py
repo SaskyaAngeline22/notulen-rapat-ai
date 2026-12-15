@@ -15,11 +15,12 @@ import subprocess
 import tempfile
 import threading
 import time
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 import httpx
 import redis
-from prometheus_client import Counter, Gauge, Histogram, start_http_server
+from prometheus_client import CONTENT_TYPE_LATEST, Counter, Gauge, Histogram, generate_latest
 
 REDIS_URL = os.getenv("REDIS_URL", "redis://redis:6379/0")
 SUMMARIZER_URL = os.getenv("SUMMARIZER_URL", "http://summarizer-service:8001")
@@ -32,6 +33,7 @@ CPU_THREADS = int(os.getenv("WHISPER_CPU_THREADS", "0"))  # 0 = default library
 LANGUAGE = os.getenv("WHISPER_LANGUAGE", "id") or None     # kosongkan untuk deteksi otomatis
 BEAM_SIZE = int(os.getenv("WHISPER_BEAM_SIZE", "5"))
 FFMPEG_TIMEOUT = int(os.getenv("FFMPEG_TIMEOUT_SECONDS", "600"))
+MAX_AUDIO_MINUTES = float(os.getenv("MAX_AUDIO_MINUTES", "60"))  # 0 = tanpa batas
 SHUTDOWN_MODE = os.getenv("SHUTDOWN_MODE", "requeue")
 KEEP_AUDIO = os.getenv("KEEP_AUDIO", "false").lower() == "true"
 QUEUE, PROCESSING = "jobs:queue", "jobs:processing"
@@ -51,6 +53,7 @@ SHUTDOWN = Gauge("asr_shutdown_requested", "1 jika SIGTERM/SIGINT sudah diterima
 SUMMARIZER_ERRORS = Counter("asr_summarizer_errors_total", "Gagal menyerahkan transkrip ke summarizer")
 
 stop = threading.Event()
+model_ready = threading.Event()   # diset setelah model Whisper termuat; dipakai /readyz
 
 
 class Interrupted(Exception):
@@ -70,7 +73,51 @@ def load_model():
                          download_root=MODEL_DIR, cpu_threads=CPU_THREADS)
     log.info("model '%s' (%s/%s) dimuat dalam %.1f dtk", MODEL_SIZE, DEVICE, COMPUTE_TYPE, time.perf_counter() - t0)
     MODEL_LOADED.set(1)
+    model_ready.set()
     return model
+
+
+class OpsHandler(BaseHTTPRequestHandler):
+    """Server operasional di METRICS_PORT: /metrics (Prometheus), /healthz (liveness), /readyz (readiness)."""
+
+    def _send(self, code: int, body: bytes, ctype: str = "text/plain; charset=utf-8") -> None:
+        self.send_response(code)
+        self.send_header("Content-Type", ctype)
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def do_GET(self):  # noqa: N802
+        path = self.path.split("?", 1)[0]
+        if path == "/metrics":
+            self._send(200, generate_latest(), CONTENT_TYPE_LATEST)
+        elif path == "/healthz":
+            self._send(200, b"ok\n")
+        elif path == "/readyz":
+            if model_ready.is_set() and not stop.is_set():
+                self._send(200, b"ready\n")
+            else:
+                self._send(503, b"belum siap (model belum dimuat atau sedang shutdown)\n")
+        else:
+            self._send(404, b"not found\n")
+
+    def log_message(self, *_args):  # diam: Prometheus scrape tiap 5 dtk
+        pass
+
+
+def start_ops_server(port: int) -> None:
+    server = ThreadingHTTPServer(("0.0.0.0", port), OpsHandler)
+    threading.Thread(target=server.serve_forever, daemon=True, name="ops-http").start()
+
+
+def probe_duration(src: str) -> float | None:
+    """Durasi audio dalam detik lewat ffprobe, atau None bila tidak terbaca (biarkan ffmpeg yang melaporkan error)."""
+    cmd = ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "default=nw=1:nk=1", src]
+    try:
+        out = subprocess.run(cmd, check=True, capture_output=True, timeout=30).stdout.decode().strip()
+        return float(out)
+    except (subprocess.SubprocessError, ValueError):
+        return None
 
 
 def convert_to_wav(src: str, dst: str) -> None:
@@ -118,6 +165,11 @@ def process(r: redis.Redis, model, job_id: str) -> None:
         if not audio or not Path(audio).exists():
             return fail(r, key, "file audio tidak ditemukan (volume tidak dibagi atau sudah dihapus)")
         r.hset(key, mapping={"status": "transcribing", "worker": socket.gethostname(), "started_at": time.time()})
+        if MAX_AUDIO_MINUTES > 0:
+            dur = probe_duration(audio)
+            if dur is not None and dur > MAX_AUDIO_MINUTES * 60:
+                return fail(r, key, f"durasi audio {dur / 60:.0f} menit melebihi batas {MAX_AUDIO_MINUTES:g} menit; "
+                                    "unggah per bagian")
         with tempfile.TemporaryDirectory(dir="/tmp") as tmp:
             wav = os.path.join(tmp, "audio.wav")
             convert_to_wav(audio, wav)
@@ -165,7 +217,7 @@ def main() -> int:
     signal.signal(signal.SIGINT, handle_signal)
     for g in (SHUTDOWN, MODEL_LOADED):
         g.set(0)
-    start_http_server(METRICS_PORT)              # naik lebih dulu agar liveness/metrik hidup selama model dimuat
+    start_ops_server(METRICS_PORT)               # naik lebih dulu agar liveness/metrik hidup selama model dimuat
     r = redis.from_url(REDIS_URL, decode_responses=True)
     log.info("pid=%d, metrics :%d, shutdown_mode=%s", os.getpid(), METRICS_PORT, SHUTDOWN_MODE)
     model = load_model()
