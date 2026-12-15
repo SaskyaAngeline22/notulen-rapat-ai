@@ -1,0 +1,6 @@
+UJI BEBAN SINGKAT limit 1 core
+nr_periods 15
+nr_throttled 0
+--- akhir
+nr_periods 1856
+nr_throttled 1835

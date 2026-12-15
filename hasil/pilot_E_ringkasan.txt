@@ -1,0 +1,6 @@
+PILOT SKENARIO E (beban tiruan, 4 pengguna, 240 detik, 1 putaran)
+B4 (1 replika): seluruh uji 22,11 s (n=36) | setelah detik 90: 22,62 s (n=18) | 90 detik pertama: 21,77 s (n=18)
+E4 (HPA)      : seluruh uji 16,44 s (n=40) | setelah detik 90: 15,79 s (n=17) | 90 detik pertama: 17,58 s (n=23)
+Baris dibuang (latency > 60 s): 4 di B4, 4 di E4 (diduga laptop tidur / jam melompat)
+Replika kedua mulai melayani: sekitar 79 detik setelah beban mulai (+-20 detik)
+p95 dan max tidak valid, tidak dilaporkan
