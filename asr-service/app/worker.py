@@ -120,6 +120,14 @@ def probe_duration(src: str) -> float | None:
         return None
 
 
+def too_long(seconds: float | None) -> bool:
+    return MAX_AUDIO_MINUTES > 0 and seconds is not None and seconds > MAX_AUDIO_MINUTES * 60
+
+
+def too_long_msg(seconds: float) -> str:
+    return f"durasi audio {seconds / 60:.0f} menit melebihi batas {MAX_AUDIO_MINUTES:g} menit; unggah per bagian"
+
+
 def convert_to_wav(src: str, dst: str) -> None:
     """Konversi ke mono 16 kHz WAV, format yang diharapkan Whisper."""
     cmd = ["ffmpeg", "-nostdin", "-hide_banner", "-loglevel", "error", "-y",
@@ -165,14 +173,16 @@ def process(r: redis.Redis, model, job_id: str) -> None:
         if not audio or not Path(audio).exists():
             return fail(r, key, "file audio tidak ditemukan (volume tidak dibagi atau sudah dihapus)")
         r.hset(key, mapping={"status": "transcribing", "worker": socket.gethostname(), "started_at": time.time()})
-        if MAX_AUDIO_MINUTES > 0:
-            dur = probe_duration(audio)
-            if dur is not None and dur > MAX_AUDIO_MINUTES * 60:
-                return fail(r, key, f"durasi audio {dur / 60:.0f} menit melebihi batas {MAX_AUDIO_MINUTES:g} menit; "
-                                    "unggah per bagian")
+        pre = probe_duration(audio)               # None untuk webm hasil rekaman browser (tanpa header durasi)
+        if too_long(pre):
+            return fail(r, key, too_long_msg(pre))
         with tempfile.TemporaryDirectory(dir="/tmp") as tmp:
             wav = os.path.join(tmp, "audio.wav")
             convert_to_wav(audio, wav)
+            if pre is None:                       # header WAV hasil konversi selalu akurat
+                post = probe_duration(wav)
+                if too_long(post):
+                    return fail(r, key, too_long_msg(post))
             segments, duration = transcribe(model, wav)
         elapsed = time.perf_counter() - start
         text = " ".join(s["text"] for s in segments).strip()
