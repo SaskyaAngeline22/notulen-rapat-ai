@@ -3,3 +3,7 @@ __pycache__/
 *.pyc
 .venv-eval/
 models/
+.vscode/
+.idea/
+.DS_Store
+*.patch

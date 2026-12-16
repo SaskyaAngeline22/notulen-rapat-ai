@@ -9,7 +9,7 @@ Dokumen ini harus disepakati bertiga. Perubahan di sini memengaruhi kode peran 1
 | frontend (Nginx) | 8080 | `/healthz`, `/readyz` | exporter sidecar `:9113/metrics` (membaca `:8081/stub_status`) | UID 101, STOPSIGNAL SIGQUIT |
 | backend-api | 8000 | `/healthz` (liveness), `/readyz` (Redis + folder unggahan) | `/metrics` | UID 10001 |
 | asr-service | 9100 (operasional saja) | `/healthz`, `/readyz` (siap setelah model termuat) | `/metrics` | UID 10001, `init: true` di compose |
-| summarizer-service | 8001 | `/healthz`, `/readyz` | `/metrics` | dimiliki peran 1; memanggil `ollama:11434`; `contracts/summarizer-stub` hanya contoh |
+| summarizer-service | 8001 | `/healthz`, `/readyz` | `/metrics` | dimiliki peran 1; memanggil `ollama:11434` |
 | ollama | 11434 | `ollama list` | - | LLM Qwen2.5-1.5B; model ditarik sekali oleh `ollama-pull`; volume `ollama` |
 | redis | 6379 | `redis-cli ping` | (opsional) | |
 

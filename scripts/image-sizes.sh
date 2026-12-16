@@ -2,7 +2,8 @@
 # Mencatat ukuran image lokal ke docs/image-sizes.md (ditambahkan, bukan ditimpa).
 set -euo pipefail
 cd "$(dirname "$0")/.."
-OWNER="${GHCR_OWNER:-OWNER}"; TAG="${TAG:-latest}"
+[ -f .env ] && { set -a; . ./.env; set +a; }
+OWNER="${GHCR_OWNER:-OWNER}"; OWNER="${OWNER,,}"; TAG="${TAG:-latest}"
 OUT=docs/image-sizes.md
 [ -f "$OUT" ] || printf '# Catatan ukuran image\n\n' > "$OUT"
 {
@@ -10,7 +11,7 @@ OUT=docs/image-sizes.md
   echo
   echo "| Service | Image | Ukuran (docker images) | Bytes |"
   echo "|---|---|---|---|"
-  for s in backend-api asr-service frontend summarizer-stub; do
+  for s in backend-api asr-service frontend summarizer-service; do
     img="ghcr.io/${OWNER}/dockerlab-${s}:${TAG}"
     human=$(docker image inspect "$img" --format '{{.Size}}' | numfmt --to=iec --suffix=B)
     bytes=$(docker image inspect "$img" --format '{{.Size}}')

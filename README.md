@@ -16,7 +16,6 @@ browser -> frontend (Nginx :8080) --/api/--> backend-api (:8000) --> redis <-- a
 | 2. Backend dan Container | Saskya | `frontend`, `backend-api`, `asr-service`, Dockerfile-nya, `docker-compose.yml`, CI/GHCR, ukuran image, `/metrics`, analisis cgroups dan sinyal |
 | 3. Kubernetes dan Resource Management | Raihana | folder `k8s/`, Prometheus/Grafana di cluster, load test, analisis CFS |
 
-`contracts/summarizer-stub` hanyalah contoh yang memenuhi kontrak; compose sekarang memakai `summarizer-service` asli.
 Kontrak antar-service: [`docs/kontrak.md`](docs/kontrak.md). Analisis OS: [`docs/analisis-os.md`](docs/analisis-os.md).
 
 ## Menjalankan
