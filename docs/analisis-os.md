@@ -142,7 +142,7 @@ Butuh rekaman ucapan nyata minimal 1-2 menit (milik peran 1 di data uji). Audio 
 
 | Skenario | Cara | Hasil yang diharapkan | Hasil pengamatan |
 |---|---|---|---|
-| Requeue | `signal-test.sh rapat.wav requeue` | log "dikembalikan ke antrean", exit **0**, status job `queued`; setelah worker naik lagi, job selesai | |
+| Requeue | `signal-test.sh rapat.wav requeue` | log "dikembalikan ke antrean", exit **0**, status job `queued`; setelah worker naik lagi, job selesai | exit 0, lama stop 19,6 dtk, job kembali `queued` lalu `done` setelah worker dinyalakan (audio TTS 9 mnt 37 dtk) |
 | Drain | `signal-test.sh rapat.wav drain` (naikkan grace period > durasi job) | job lanjut sampai `summarizing`/`done`, exit **0**, waktu stop ≈ sisa durasi job | |
 | Grace terlalu pendek (drain) | `docker compose stop -t 2 asr-service` | SIGKILL, exit **137**, job tertinggal di `jobs:processing` | |
 | Nginx SIGQUIT vs SIGTERM | unggah file besar, lalu `docker kill -s SIGQUIT` vs `-s SIGTERM` pada `frontend` | SIGQUIT: unggahan tuntas; SIGTERM: terputus | |
