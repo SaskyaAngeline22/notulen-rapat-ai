@@ -1,71 +1,144 @@
-RapatKu AI: notulen rapat otomatis (UAS Sistem Operasi)
+# RapatKu AI: notulen rapat otomatis (UAS Sistem Operasi)
 
-Rekam suara langsung di browser atau unggah rekaman rapat. Sistem mentranskripsinya (faster-whisper), meringkasnya (Qwen2.5-1.5B via Ollama), lalu menyediakan notulen dalam Markdown atau DOCX. Ringkasan juga bisa dibacakan. Model AI berjalan di infrastruktur sendiri.
+Rekam suara langsung di browser atau unggah rekaman rapat. Sistem mentranskripsinya (faster-whisper), meringkasnya (Qwen2.5-1.5B lewat Ollama), lalu menyediakan notulen dalam Markdown atau DOCX. Ringkasan juga bisa dibacakan dengan suara. Semua model AI berjalan di infrastruktur sendiri, tanpa layanan pihak ketiga.
 
-Arsitektur
-browser -> frontend (Nginx :8080) --/api/--> backend-api (:8000) --> redis <-- asr-service (:9100) --POST /summarize--> summarizer-service (:8001) --> ollama (:11434)
-              |                                  |                                  |                                       |
-        exporter :9113/metrics              /metrics                            /metrics                                /metrics
-Pembagian peran
-Peran	Anggota	Cakupan di repo
-1. AI dan MLOps	Aulia	summarizer-service, eval/, mlflow/, docs/model-card.md, analisis memori/OOM
-2. Backend dan Container	Saskya	frontend, backend-api, asr-service, Dockerfile-nya, docker-compose.yml, CI/GHCR, ukuran image, /metrics, analisis cgroups dan sinyal
-3. Kubernetes dan Resource Management	Raihana	folder k8s/, Prometheus/Grafana di cluster, load test, analisis CFS
+## Fitur
 
-Kontrak antar-service: docs/kontrak.md. Analisis OS: docs/analisis-os.md.
+- Rekam suara dari browser (maksimal 60 menit) atau unggah berkas wav, mp3, m4a, ogg, flac, webm, mp4 (maksimal 200 MB).
+- Transkrip bertanda waktu, ringkasan, keputusan, dan daftar tugas lengkap dengan penanggung jawab.
+- Unduh notulen sebagai Markdown atau Word, salin teks, atau bacakan ringkasan.
+- Tahap proses tampil langsung: antre, transkripsi, ringkasan, selesai.
 
-Menjalankan
+## Arsitektur
 
-Prasyarat: Docker dengan Docker Compose, dan koneksi internet untuk unduhan model pertama kali.
+```
+browser -> frontend (Nginx :8080) --/api/--> backend-api (:8000) --> redis <-- asr-service (:9100)
+                                                                                   |
+                                                                  POST /summarize  v
+                                                          summarizer-service (:8001) --> ollama (:11434)
 
-bash
+Metrik Prometheus: frontend lewat exporter :9113, lalu /metrics di backend-api, asr-service, dan summarizer-service.
+```
+
+Backend hanya menerima dan memvalidasi unggahan, lalu menaruh job di Redis. `asr-service` mengambil job, mentranskripsi, memanggil `summarizer-service`, dan menyimpan hasilnya kembali ke Redis.
+
+## Pembagian peran
+
+| Peran | Anggota | Cakupan di repo |
+|---|---|---|
+| 1. AI dan MLOps | Aulia | `summarizer-service`, `eval/`, `mlflow/`, `docs/model-card.md`, analisis memori dan OOM |
+| 2. Backend dan Container | Saskya | `frontend`, `backend-api`, `asr-service`, Dockerfile-nya, `docker-compose.yml`, CI/GHCR, ukuran image, `/metrics`, analisis cgroups dan sinyal |
+| 3. Kubernetes dan Resource Management | Raihana | folder `k8s/`, Prometheus dan Grafana di cluster, load test, analisis CFS |
+
+Kontrak antar-service ada di [`docs/kontrak.md`](docs/kontrak.md). Analisis OS ada di [`docs/analisis-os.md`](docs/analisis-os.md).
+
+## Menjalankan
+
+Prasyarat: Docker dengan Docker Compose, dan koneksi internet untuk unduhan model pertama kali (Whisper dan Qwen, total sekitar 1,5 GB). Di Windows, pakai Docker Desktop dengan WSL2.
+
+```bash
 git clone https://github.com/SaskyaAngeline22/notulen-rapat-ai.git
 cd notulen-rapat-ai
-cp .env.example .env      # isi GHCR_OWNER dengan username GitHub (huruf kecil)
+cp .env.example .env                 # isi GHCR_OWNER dengan username GitHub (huruf kecil)
 docker compose up --build -d
-docker compose logs -f ollama-pull   # tunggu model Qwen selesai ditarik (exit 0)
+docker compose logs -f ollama-pull   # tunggu model Qwen selesai ditarik ("success", exit 0)
 docker compose logs -f asr-service   # tunggu "model 'small' ... dimuat"
+```
 
-Buka http://localhost:8080 di browser. Hentikan dengan docker compose down.
+Buka <http://localhost:8080> di browser. Hentikan dengan `docker compose stop` (data model tetap tersimpan di volume) atau `docker compose down`.
 
-Metrik: curl localhost:8000/metrics (api), localhost:9100/metrics (asr), localhost:9113/metrics (frontend), localhost:8001/metrics (summarizer). Opsional: docker compose --profile monitoring up -d untuk Prometheus di :9090.
+Tombol rekam suara hanya bekerja lewat `localhost` atau HTTPS, karena browser memblokir mikrofon di alamat `http://` biasa. Mode **Unggah berkas** tetap bisa dipakai di mana saja.
 
-Endpoint operasional:
+### Berbagi link untuk demo (opsional)
 
-Service	Liveness	Readiness
-backend-api	/healthz (proses hidup, tanpa cek Redis)	/readyz (Redis terjangkau, folder unggahan bisa ditulis)
-asr-service (:9100)	/healthz	/readyz (200 setelah model Whisper termuat dan tidak sedang shutdown)
-frontend	/healthz	/readyz
-summarizer-service	/healthz	/readyz (Redis dan model Ollama tersedia)
-Batas unggahan
+Cloudflare Quick Tunnel membuat alamat HTTPS sementara tanpa akun, sehingga orang lain bisa membuka aplikasi dan tombol rekam juga berfungsi:
 
-Maksimal 200 MB per file (ditegakkan backend-api dan Nginx) dan 60 menit audio per file (MAX_AUDIO_MINUTES, diperiksa asr-service lewat ffprobe). Rekaman lebih panjang ditolak dengan status failed dan pesan "unggah per bagian". Nilai 0 mematikan batas durasi.
+```bash
+cloudflared tunnel --url http://localhost:8080
+```
 
-Hardening
-Multi-stage: pip/aset build hanya di stage pertama. Frontend menyajikan aset prakompres dari stage assets.
-Non-root (UID 10001; Nginx UID 101), root filesystem read_only, cap_drop: ALL, no-new-privileges. Verifikasi: docker compose exec backend-api id.
-Pengecualian: ollama (image resmi, berjalan sebagai root dan menulis ke /root/.ollama), redis, prometheus.
-Bobot Whisper disimpan di volume models, bukan di dalam image: image asr-service tetap ramping dan model tidak ikut ter-build ulang, dengan konsekuensi unduhan pertama butuh internet saat container start. Ini berbeda dari rencana awal proposal (bobot disertakan saat build).
-Limit cgroup per service. Nilai asr-service dan ollama adalah nilai awal yang harus diukur.
-Ukuran image
-Service	Ukuran
-frontend	71 MB
-summarizer-service	214 MB
-backend-api	233 MB
-asr-service	1,3 GB
-GHCR
+Link hidup selama perintah itu berjalan dan berganti tiap kali dijalankan. Aplikasi belum punya login, dan daftar "Rapat sebelumnya" menampilkan rapat terbaru dari semua pengunjung. Gunakan rekaman contoh, bukan rapat sungguhan, lalu matikan tunnel setelah selesai.
 
-Workflow .github/workflows/build-push.yml membangun lima image (backend-api, asr-service, frontend, summarizer-service, mlflow), menulis ukurannya ke Job Summary dan artifact, dan mendorongnya ke ghcr.io/<owner>/dockerlab-<service> (tag latest dan git SHA) hanya pada push ke main. Pull request hanya build. Catatan lokal: ./scripts/image-sizes.sh menambahkan tabel bertanggal ke docs/image-sizes.md.
+### Metrik dan monitoring
 
-Manual: echo $PAT | docker login ghcr.io -u <user> --password-stdin && docker compose push (token butuh scope write:packages).
+`curl localhost:8000/metrics` (api), `localhost:9100/metrics` (asr), `localhost:9113/metrics` (frontend), `localhost:8001/metrics` (summarizer).
+Opsional: `docker compose --profile monitoring up -d` menjalankan Prometheus di `:9090`.
 
-Eksperimen OS
+### Endpoint operasional
 
-scripts/cgroup-test.sh (batas memori/CPU/PID, OOM, throttling) dan scripts/signal-test.sh <audio> [requeue|drain] (graceful shutdown asr-service). Isi kolom "Hasil pengamatan" di docs/analisis-os.md.
+| Service | Liveness | Readiness |
+|---|---|---|
+| backend-api | `/healthz` (proses hidup, tanpa cek Redis) | `/readyz` (Redis terjangkau, folder unggahan bisa ditulis) |
+| asr-service (`:9100`) | `/healthz` | `/readyz` (200 setelah model Whisper termuat dan tidak sedang shutdown) |
+| frontend | `/healthz` | `/readyz` |
+| summarizer-service | `/healthz` | `/readyz` (Redis dan model Ollama tersedia) |
 
-Status pengujian dan batasan
-Sudah diuji (tanpa Docker, dengan Redis sungguhan dan model Whisper tiruan): validasi unggahan (415/400/413), alur job, ekspor MD dan DOCX, konversi ffmpeg, requeue saat shutdown, metrik API, /healthz dan /readyz backend-api (termasuk saat Redis mati) dan asr-service, serta penolakan audio di atas batas durasi. docker compose config valid.
-Build image backend-api, asr-service, frontend, dan summarizer-service berhasil (ukuran di docs/image-sizes.md, 16 Des 2026).
-Belum diuji: docker compose up penuh dengan ollama dan summarizer-service asli, konfigurasi Nginx (nginx -t), eksekusi workflow di GitHub, pemuatan model Whisper nyata, dan push ke GHCR.
-Job yatim di jobs:processing setelah SIGKILL belum dipulihkan otomatis. Redis tanpa persistensi. Audio dihapus setelah diproses (KEEP_AUDIO=true untuk menyimpan).
-Tag image pihak ketiga (nginx-unprivileged:1.27-alpine, nginx-prometheus-exporter:1.3.0, prometheus:v2.55.1) dan ollama/ollama:latest belum diverifikasi ke registry; periksa saat build pertama dan sematkan tag Ollama setelah berhasil.
+## Batas unggahan
+
+Maksimal 200 MB per berkas (ditegakkan backend-api dan Nginx) dan 60 menit audio per berkas (`MAX_AUDIO_MINUTES`, diperiksa asr-service lewat `ffprobe`). Rekaman dari browser berformat webm tanpa header durasi, jadi durasinya diukur ulang dari WAV hasil konversi. Rekaman yang lebih panjang ditolak dengan status `failed` dan pesan "unggah per bagian". Nilai `0` mematikan batas durasi.
+
+## Hardening
+
+- Multi-stage: `pip` dan aset build hanya ada di stage pertama. Frontend menyajikan aset prakompres dari stage `assets`.
+- Non-root (UID 10001, Nginx UID 101), root filesystem `read_only`, `cap_drop: ALL`, `no-new-privileges`. Verifikasi: `docker compose exec backend-api id`.
+- Pengecualian: `ollama` (image resmi, berjalan sebagai root dan menulis ke `/root/.ollama`), `redis`, dan `prometheus`.
+- Bobot Whisper disimpan di volume `models`, bukan di dalam image. Image `asr-service` tetap ramping dan model tidak ikut ter-build ulang, dengan konsekuensi unduhan pertama butuh internet saat container start. Ini berbeda dari rencana awal proposal (bobot disertakan saat build).
+- Limit cgroup per service. Nilai `asr-service` dan `ollama` adalah nilai awal yang masih harus diukur.
+
+## Ukuran image
+
+Diukur 16 Des 2026 (rincian di [`docs/image-sizes.md`](docs/image-sizes.md)).
+
+| Service | Ukuran |
+|---|---|
+| frontend | 71 MB |
+| summarizer-service | 214 MB |
+| backend-api | 233 MB |
+| asr-service | 1,3 GB |
+
+`asr-service` paling besar karena membawa pustaka Python untuk faster-whisper dan ffmpeg. Bobot modelnya sendiri tidak termasuk, karena ada di volume.
+
+## GHCR
+
+Workflow `.github/workflows/build-push.yml` membangun lima image (`backend-api`, `asr-service`, `frontend`, `summarizer-service`, `mlflow`), menulis ukurannya ke Job Summary dan artifact, lalu mendorongnya ke `ghcr.io/<owner>/dockerlab-<service>` (tag `latest` dan git SHA) hanya pada push ke `main`. Pull request hanya membangun image. Catatan lokal: `./scripts/image-sizes.sh` (atau `make sizes`) menambahkan tabel bertanggal ke `docs/image-sizes.md`.
+
+Cara manual:
+
+```bash
+echo $PAT | docker login ghcr.io -u <user> --password-stdin
+docker compose push
+```
+
+Token butuh scope `write:packages`.
+
+## Eksperimen OS
+
+- `scripts/cgroup-test.sh`: batas memori, CPU, dan PID, OOM kill, serta throttling.
+- `scripts/signal-test.sh <audio> [requeue|drain]`: graceful shutdown `asr-service`.
+
+Hasil pengamatan dicatat di [`docs/analisis-os.md`](docs/analisis-os.md). Catatan: `signal-test.sh` mengubah baris `SHUTDOWN_MODE` di `docker-compose.yml`, jadi kembalikan dengan `git checkout docker-compose.yml` sebelum commit.
+
+## Status pengujian dan batasan
+
+**Sudah diuji di laptop (Docker Desktop, WSL2):**
+
+- `docker compose up --build` penuh: semua service naik, termasuk `ollama` dan `summarizer-service` yang asli.
+- Model Whisper `small` termuat dan model Qwen2.5-1.5B berhasil ditarik.
+- Konfigurasi Nginx berjalan: halaman utama dan `/readyz` merespons.
+- Build image `backend-api`, `asr-service`, `frontend`, dan `summarizer-service` berhasil.
+- Uji requeue pada sistem sungguhan: audio 9 menit 37 detik, `docker compose stop asr-service` berakhir dengan exit 0 dalam 19,6 detik, job kembali `queued`, lalu `done` setelah worker dinyalakan lagi.
+
+**Sudah diuji dengan Redis sungguhan dan model Whisper tiruan:** validasi unggahan (415, 400, 413), alur job, ekspor MD dan DOCX, konversi ffmpeg, metrik API, `/healthz` dan `/readyz` (termasuk saat Redis mati), serta penolakan audio di atas batas durasi (termasuk webm tanpa header durasi). Antarmuka diuji di Chrome dengan mikrofon palsu dan API tiruan.
+
+**Belum diuji atau belum dicatat:**
+
+- Mode `drain`, grace period terlalu pendek, dan `cgroup-test.sh` (kolom hasil di `docs/analisis-os.md` masih kosong).
+- Eksekusi workflow di GitHub dan push ke GHCR (periksa tab Actions dan Packages).
+- Tag `prometheus:v2.55.1` (profil `monitoring` belum dijalankan). Image `ollama/ollama:latest` sebaiknya disematkan ke tag tertentu.
+
+**Batasan yang diketahui:**
+
+- Job yatim di `jobs:processing` setelah SIGKILL belum dipulihkan otomatis.
+- Redis tanpa persistensi, sehingga antrean dan hasil hilang saat Redis restart.
+- Audio dihapus setelah diproses (`KEEP_AUDIO=true` untuk menyimpan).
+- Belum ada autentikasi. Notulen tersimpan 24 jam dan terlihat oleh semua pengguna.
