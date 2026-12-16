@@ -1,0 +1,100 @@
+Name:             asr-service-69f555766f-jblb8
+Namespace:        rapatku
+Priority:         0
+Service Account:  default
+Node:             rapatku-worker/172.18.0.2
+Start Time:       Wed, 09 Dec 2026 12:37:06 +0700
+Labels:           app=asr-service
+                  pod-template-hash=69f555766f
+Annotations:      <none>
+Status:           Running
+IP:               10.244.1.15
+IPs:
+  IP:           10.244.1.15
+Controlled By:  ReplicaSet/asr-service-69f555766f
+Containers:
+  asr:
+    Container ID:  containerd://491b8b1893cb2f9f5df47ef6e37126c3ebe551e030b3138e49bc151035619b13
+    Image:         python:3.12-slim
+    Image ID:      docker.io/library/python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+    Port:          8000/TCP
+    Host Port:     0/TCP
+    Command:
+      python
+      /app/server.py
+    State:          Waiting
+      Reason:       CrashLoopBackOff
+    Last State:     Terminated
+      Reason:       OOMKilled
+      Exit Code:    137
+      Started:      Wed, 09 Dec 2026 12:38:25 +0700
+      Finished:     Wed, 09 Dec 2026 12:38:26 +0700
+    Ready:          False
+    Restart Count:  4
+    Limits:
+      cpu:     2
+      memory:  512Mi
+    Requests:
+      cpu:      2
+      memory:   512Mi
+    Liveness:   http-get http://:8000/healthz delay=0s timeout=1s period=10s successThreshold=1 failureThreshold=3
+    Readiness:  http-get http://:8000/readyz delay=0s timeout=1s period=5s successThreshold=1 failureThreshold=3
+    Startup:    http-get http://:8000/readyz delay=0s timeout=1s period=5s successThreshold=1 failureThreshold=30
+    Environment Variables from:
+      rapatku-config-2mgd7hd9hk  ConfigMap  Optional: false
+    Environment:
+      MODEL_MEM_MB:  600
+    Mounts:
+      /app from script (ro)
+      /data from audio (rw)
+      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-cr4bt (ro)
+Conditions:
+  Type                        Status
+  PodReadyToStartContainers   True 
+  Initialized                 True 
+  Ready                       False 
+  ContainersReady             False 
+  PodScheduled                True 
+Volumes:
+  script:
+    Type:      ConfigMap (a volume populated by a ConfigMap)
+    Name:      asr-placeholder-script-b9dhchfhdt
+    Optional:  false
+  audio:
+    Type:       PersistentVolumeClaim (a reference to a PersistentVolumeClaim in the same namespace)
+    ClaimName:  audio-data
+    ReadOnly:   false
+  kube-api-access-cr4bt:
+    Type:                    Projected (a volume that contains injected data from multiple sources)
+    TokenExpirationSeconds:  3607
+    ConfigMapName:           kube-root-ca.crt
+    Optional:                false
+    DownwardAPI:             true
+QoS Class:                   Guaranteed
+Node-Selectors:              <none>
+Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
+                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
+Events:
+  Type     Reason     Age                From               Message
+  ----     ------     ----               ----               -------
+  Normal   Scheduled  99s                default-scheduler  Successfully assigned rapatku/asr-service-69f555766f-jblb8 to rapatku-worker
+  Normal   Pulled     20s (x5 over 99s)  kubelet            spec.containers{asr}: Container image "python:3.12-slim" already present on machine and can be accessed by the pod
+  Normal   Created    20s (x5 over 99s)  kubelet            spec.containers{asr}: Container created
+  Normal   Started    20s (x5 over 99s)  kubelet            spec.containers{asr}: Container started
+  Warning  Unhealthy  19s                kubelet            spec.containers{asr}: Startup probe failed: Get "http://10.244.1.15:8000/readyz": dial tcp 10.244.1.15:8000: connect: connection refused
+  Warning  BackOff    9s (x15 over 96s)  kubelet            spec.containers{asr}: Back-off restarting failed container asr in pod asr-service-69f555766f-jblb8_rapatku(de1d5931-2e1d-4524-ba75-56faddee5908)
+3m58s       Normal    ScalingReplicaSet   deployment/asr-service              Scaled down replica set asr-service-75cdbd765 from 1 to 0
+3m58s       Normal    Created             pod/asr-service-57ff579797-ptpzc    Container created
+3m58s       Normal    SuccessfulCreate    replicaset/asr-service-57ff579797   Created pod: asr-service-57ff579797-ptpzc
+3m57s       Normal    Started             pod/asr-service-57ff579797-ptpzc    Container started
+3m48s       Warning   Unhealthy           pod/asr-service-57ff579797-ptpzc    Startup probe failed: HTTP probe failed with statuscode: 503
+100s        Normal    SuccessfulDelete    replicaset/asr-service-57ff579797   Deleted pod: asr-service-57ff579797-ptpzc
+100s        Normal    Killing             pod/asr-service-57ff579797-ptpzc    Stopping container asr
+100s        Normal    ScalingReplicaSet   deployment/asr-service              Scaled down replica set asr-service-57ff579797 from 1 to 0
+99s         Normal    SuccessfulCreate    replicaset/asr-service-69f555766f   Created pod: asr-service-69f555766f-jblb8
+99s         Normal    ScalingReplicaSet   deployment/asr-service              Scaled up replica set asr-service-69f555766f from 0 to 1
+20s         Normal    Started             pod/asr-service-69f555766f-jblb8    Container started
+20s         Normal    Created             pod/asr-service-69f555766f-jblb8    Container created
+20s         Normal    Pulled              pod/asr-service-69f555766f-jblb8    Container image "python:3.12-slim" already present on machine and can be accessed by the pod
+19s         Warning   Unhealthy           pod/asr-service-69f555766f-jblb8    Startup probe failed: Get "http://10.244.1.15:8000/readyz": dial tcp 10.244.1.15:8000: connect: connection refused
+9s          Warning   BackOff             pod/asr-service-69f555766f-jblb8    Back-off restarting failed container asr in pod asr-service-69f555766f-jblb8_rapatku(de1d5931-2e1d-4524-ba75-56faddee5908)
