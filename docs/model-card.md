@@ -22,7 +22,7 @@ Isi tabel ini dengan keluaran `python scripts/pin-model-revisions.py` pada hari 
 | Systran/faster-whisper-base | `ebe41f70d5b6dfa9166e2c581c45c9c0cfc57b66` | 19 Desember 2026 |
 | Systran/faster-whisper-tiny | `d90ca5fe260221311c53c58e660288d3deb8d356` | 19 Desember 2026 |
 | Qwen/Qwen2.5-1.5B-Instruct | `989aa7980e4cf806f80c7fef2b1adb7bc71aa306` | 19 Desember 2026 |
-| Ollama `qwen2.5:1.5b-instruct` | _isi digest dari `docker compose exec ollama ollama list`_ | _isi_ |
+| Ollama `qwen2.5:1.5b-instruct` | `65ec06548149` | 19 Desember 2026 |
 
 ## Konfigurasi terpilih (dicatat di MLflow Model Registry)
 
