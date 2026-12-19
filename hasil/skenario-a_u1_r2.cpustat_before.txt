@@ -1,0 +1,1 @@
+pod/asr-service-668d79b794-g5gnq usage_usec 531340996 user_usec 356529237 system_usec 174811759 nice_usec 0 nr_periods 5453 nr_throttled 5256 throttled_usec 307301945 nr_bursts 0 burst_usec 0 

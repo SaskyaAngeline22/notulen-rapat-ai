@@ -1,0 +1,8 @@
+=== percobaan 1: 18:28:46 ===
+pod "asr-service-5bfcf5cf8c-w42f8" deleted from rapatku namespace
+pod/asr-service-5bfcf5cf8c-cdm7q condition met
+selesai: 18:28:58
+=== percobaan 2: 18:28:58 ===
+pod "asr-service-5bfcf5cf8c-cdm7q" deleted from rapatku namespace
+pod/asr-service-5bfcf5cf8c-tqmsd condition met
+selesai: 18:29:06
