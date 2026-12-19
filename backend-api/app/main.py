@@ -6,6 +6,7 @@ import time
 import uuid
 from contextlib import asynccontextmanager
 from pathlib import Path
+from urllib.parse import quote
 
 import redis.asyncio as redis
 from fastapi import FastAPI, File, HTTPException, Query, Request, Response, UploadFile
@@ -168,12 +169,13 @@ async def export_job(job_id: str, format: str = Query("md", pattern="^(md|docx)$
         raise HTTPException(409, f"notulen belum siap (status: {job.get('status')})")
     EXPORTS.labels(format).inc()
     base = Path(job.get("filename", job_id)).stem or job_id
+    disp = f"attachment; filename=\"notulen.{format}\"; filename*=UTF-8''{quote(f'notulen-{base}.{format}')}"
     if format == "md":
         return Response(to_markdown(job), media_type="text/markdown; charset=utf-8",
-                        headers={"Content-Disposition": f'attachment; filename="notulen-{base}.md"'})
+                        headers={"Content-Disposition": disp})
     return Response(to_docx(job),
                     media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-                    headers={"Content-Disposition": f'attachment; filename="notulen-{base}.docx"'})
+                    headers={"Content-Disposition": disp})
 
 
 @app.get("/metrics", include_in_schema=False)
