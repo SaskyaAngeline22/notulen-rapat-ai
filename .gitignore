@@ -15,3 +15,5 @@ models/
 *.patch
 .kube/
 kubeconfig*
+data/test/asr/rapat/
+data/test/asr/fleurs/
