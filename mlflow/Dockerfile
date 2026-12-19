@@ -14,6 +14,7 @@ RUN groupadd --gid 10001 app \
  && useradd  --uid 10001 --gid app --no-create-home --shell /usr/sbin/nologin app \
  && mkdir -p /mlflow && chown app:app /mlflow
 ENV PATH="/opt/venv/bin:$PATH" PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
+ENV MLFLOW_SERVER_ENABLE_JOB_EXECUTION=false
 COPY --from=builder /opt/venv /opt/venv
 WORKDIR /mlflow
 USER 10001:10001

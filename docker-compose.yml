@@ -117,6 +117,8 @@ services:
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
     mem_limit: 1g
+    cpus: 1
+    pids_limit: 100
     environment:
       MLFLOW_SERVER_ENABLE_JOB_EXECUTION: "false"
     restart: unless-stopped
