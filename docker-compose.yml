@@ -116,7 +116,9 @@ services:
     ports: ["127.0.0.1:5000:5000"]
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
-    mem_limit: 512m
+    mem_limit: 1g
+    environment:
+      MLFLOW_SERVER_ENABLE_JOB_EXECUTION: "false"
     restart: unless-stopped
 
   frontend:
