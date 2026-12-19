@@ -38,7 +38,10 @@ services:
 
   asr-service:
     <<: *hardening
-    build: ./asr-service
+    build:
+      context: ./asr-service
+      args:
+        WHISPER_REVISION: 536b0662742c02347bc0e980a01041f333bce120
     image: ghcr.io/${GHCR_OWNER:-OWNER}/dockerlab-asr-service:${TAG:-latest}
     init: true                     # tini jadi PID 1: meneruskan sinyal & me-reap proses anak (ffmpeg)
     environment:

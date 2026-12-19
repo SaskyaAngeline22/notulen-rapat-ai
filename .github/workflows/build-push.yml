@@ -20,7 +20,7 @@ jobs:
       matrix:
         include:
           - { service: backend-api,        context: backend-api }
-          - { service: asr-service,        context: asr-service }
+          - { service: asr-service,        context: asr-service, whisper_revision: 536b0662742c02347bc0e980a01041f333bce120 }
           - { service: frontend,           context: frontend }
           - { service: summarizer-service, context: summarizer-service }
           - { service: mlflow,             context: mlflow }
@@ -42,7 +42,9 @@ jobs:
           context: ${{ matrix.context }}
           load: true
           push: false
-          build-args: GIT_SHA=${{ steps.meta.outputs.sha }}
+          build-args: |
+            GIT_SHA=${{ steps.meta.outputs.sha }}
+            WHISPER_REVISION=${{ matrix.whisper_revision }}
           tags: |
             ${{ steps.meta.outputs.image }}:latest
             ${{ steps.meta.outputs.image }}:${{ steps.meta.outputs.sha }}
