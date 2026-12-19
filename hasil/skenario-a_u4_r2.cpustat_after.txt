@@ -1,0 +1,1 @@
+pod/asr-service-6595c7f-b62vz usage_usec 1239887043 user_usec 840284300 system_usec 399602742 nice_usec 0 nr_periods 12427 nr_throttled 12219 throttled_usec 303052416 nr_bursts 0 burst_usec 0 
