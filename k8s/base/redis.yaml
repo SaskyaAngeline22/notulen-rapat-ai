@@ -12,7 +12,7 @@ spec:
           image: redis:7-alpine
           args: ["redis-server", "--save", "", "--appendonly", "no"]   # sama dengan compose: tanpa persistensi
           ports: [{ containerPort: 6379 }]
-          securityContext: { allowPrivilegeEscalation: false, capabilities: { drop: ["ALL"] } }
+          securityContext: { runAsUser: 999, runAsGroup: 1000, allowPrivilegeEscalation: false, capabilities: { drop: ["ALL"] } }
           resources:
             requests: { cpu: 50m, memory: 64Mi }
             limits: { cpu: 250m, memory: 128Mi }
