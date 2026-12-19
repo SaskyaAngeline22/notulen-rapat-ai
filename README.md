@@ -82,7 +82,7 @@ Maksimal 200 MB per berkas (ditegakkan backend-api dan Nginx) dan 60 menit audio
 - Multi-stage: `pip` dan aset build hanya ada di stage pertama. Frontend menyajikan aset prakompres dari stage `assets`.
 - Non-root (UID 10001, Nginx UID 101), root filesystem `read_only`, `cap_drop: ALL`, `no-new-privileges`. Verifikasi: `docker compose exec backend-api id`.
 - Pengecualian: `ollama` (image resmi, berjalan sebagai root dan menulis ke `/root/.ollama`), `redis`, dan `prometheus`.
-- Bobot Whisper disimpan di volume `models`, bukan di dalam image. Image `asr-service` tetap ramping dan model tidak ikut ter-build ulang, dengan konsekuensi unduhan pertama butuh internet saat container start. Ini berbeda dari rencana awal proposal (bobot disertakan saat build).
+- Bobot Whisper small dimasukkan ke image `asr-service` saat build (sesuai proposal) dengan revision terkunci lewat build-arg `WHISPER_REVISION`; container tidak butuh internet saat start. Bukti: `make smoke-asr`.
 - Limit cgroup per service. Nilai `asr-service` dan `ollama` adalah nilai awal yang masih harus diukur.
 
 ## Ukuran image
@@ -96,7 +96,7 @@ Diukur 16 Des 2026 (rincian di [`docs/image-sizes.md`](docs/image-sizes.md)).
 | backend-api | 233 MB |
 | asr-service | 1,3 GB |
 
-`asr-service` paling besar karena membawa pustaka Python untuk faster-whisper dan ffmpeg. Bobot modelnya sendiri tidak termasuk, karena ada di volume.
+`asr-service` paling besar karena membawa pustaka Python untuk faster-whisper dan ffmpeg. Ukuran di atas diukur sebelum bobot model dibake; jalankan `make sizes` untuk angka terbaru (naik sekitar 0,5 GB).
 
 ## GHCR
 
@@ -110,6 +110,10 @@ docker compose push
 ```
 
 Token butuh scope `write:packages`.
+
+## Kubernetes dan eksperimen sumber daya
+
+Semua service punya manifest di `k8s/` (Kustomize), HPA, probe, requests/limits, dan monitoring Prometheus/Grafana. Cara pasang: [`k8s/README.md`](k8s/README.md). Urutan kerja, skenario A-E, dan checklist bukti: [`docs/eksperimen.md`](docs/eksperimen.md). Template laporan: [`docs/laporan-eksperimen.md`](docs/laporan-eksperimen.md).
 
 ## Eksperimen OS
 
@@ -130,7 +134,9 @@ Hasil pengamatan dicatat di [`docs/analisis-os.md`](docs/analisis-os.md). Catata
 
 **Sudah diuji dengan Redis sungguhan dan model Whisper tiruan:** validasi unggahan (415, 400, 413), alur job, ekspor MD dan DOCX, konversi ffmpeg, metrik API, `/healthz` dan `/readyz` (termasuk saat Redis mati), serta penolakan audio di atas batas durasi (termasuk webm tanpa header durasi). Antarmuka diuji di Chrome dengan mikrofon palsu dan API tiruan.
 
-**Belum diuji atau belum dicatat:**
+**Divalidasi tanpa cluster:** semua overlay Kustomize lolos `kubeconform` (`make k8s-validate`, juga di CI), dan `scripts/locustfile.py` serta `scripts/analyze_results.py` diuji terhadap API tiruan.
+
+**Belum diuji atau belum dicatat (butuh perangkat Docker/kind):** build image asr dengan bobot model, `make smoke-asr`, `make kind-up` sampai `make skenario`, seluruh data `hasil/skenario-*`, evaluasi WER/ROUGE, serta:
 
 - Mode `drain`, grace period terlalu pendek, dan `cgroup-test.sh` (kolom hasil di `docs/analisis-os.md` masih kosong).
 - Eksekusi workflow di GitHub dan push ke GHCR (periksa tab Actions dan Packages).

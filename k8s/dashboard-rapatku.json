@@ -2,39 +2,450 @@
   "title": "RapatKu asr-service",
   "uid": "rapatku-asr",
   "schemaVersion": 39,
-  "version": 1,
+  "version": 2,
   "refresh": "10s",
-  "time": {"from": "now-30m", "to": "now"},
+  "time": {
+    "from": "now-30m",
+    "to": "now"
+  },
   "panels": [
-    {"id": 1, "type": "timeseries", "title": "Rasio throttling CFS (throttled / periods)",
-     "gridPos": {"x": 0, "y": 0, "w": 12, "h": 8},
-     "datasource": {"type": "prometheus", "uid": "prometheus"},
-     "fieldConfig": {"defaults": {"unit": "percentunit", "min": 0, "max": 1}, "overrides": []},
-     "targets": [{"refId": "A", "legendFormat": "throttling",
-       "expr": "sum(rate(container_cpu_cfs_throttled_periods_total{namespace=\"rapatku\",container=\"asr\"}[1m])) / sum(rate(container_cpu_cfs_periods_total{namespace=\"rapatku\",container=\"asr\"}[1m]))"}]},
-    {"id": 2, "type": "timeseries", "title": "CPU asr-service (core)",
-     "gridPos": {"x": 12, "y": 0, "w": 12, "h": 8},
-     "datasource": {"type": "prometheus", "uid": "prometheus"},
-     "fieldConfig": {"defaults": {"unit": "none", "min": 0}, "overrides": []},
-     "targets": [
-       {"refId": "A", "legendFormat": "pemakaian",
-        "expr": "sum(rate(container_cpu_usage_seconds_total{namespace=\"rapatku\",container=\"asr\"}[1m]))"},
-       {"refId": "B", "legendFormat": "limit",
-        "expr": "sum(kube_pod_container_resource_limits{namespace=\"rapatku\",container=\"asr\",resource=\"cpu\"})"}]},
-    {"id": 3, "type": "timeseries", "title": "Memori working set asr-service",
-     "gridPos": {"x": 0, "y": 8, "w": 12, "h": 8},
-     "datasource": {"type": "prometheus", "uid": "prometheus"},
-     "fieldConfig": {"defaults": {"unit": "bytes", "min": 0}, "overrides": []},
-     "targets": [
-       {"refId": "A", "legendFormat": "working set",
-        "expr": "sum(container_memory_working_set_bytes{namespace=\"rapatku\",container=\"asr\"})"},
-       {"refId": "B", "legendFormat": "limit",
-        "expr": "sum(kube_pod_container_resource_limits{namespace=\"rapatku\",container=\"asr\",resource=\"memory\"})"}]},
-    {"id": 4, "type": "timeseries", "title": "Jumlah restart container asr",
-     "gridPos": {"x": 12, "y": 8, "w": 12, "h": 8},
-     "datasource": {"type": "prometheus", "uid": "prometheus"},
-     "fieldConfig": {"defaults": {"unit": "none", "min": 0, "decimals": 0}, "overrides": []},
-     "targets": [{"refId": "A", "legendFormat": "{{pod}}",
-       "expr": "kube_pod_container_status_restarts_total{namespace=\"rapatku\",container=\"asr\"}"}]}
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "Rasio throttling CFS (throttled / periods)",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "min": 0,
+          "max": 1
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "legendFormat": "throttling",
+          "expr": "sum(rate(container_cpu_cfs_throttled_periods_total{namespace=\"rapatku\",container=\"asr\"}[1m])) / sum(rate(container_cpu_cfs_periods_total{namespace=\"rapatku\",container=\"asr\"}[1m]))"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "CPU asr-service (core)",
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "legendFormat": "pemakaian",
+          "expr": "sum(rate(container_cpu_usage_seconds_total{namespace=\"rapatku\",container=\"asr\"}[1m]))"
+        },
+        {
+          "refId": "B",
+          "legendFormat": "limit",
+          "expr": "sum(kube_pod_container_resource_limits{namespace=\"rapatku\",container=\"asr\",resource=\"cpu\"})"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "timeseries",
+      "title": "Memori working set asr-service",
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "legendFormat": "working set",
+          "expr": "sum(container_memory_working_set_bytes{namespace=\"rapatku\",container=\"asr\"})"
+        },
+        {
+          "refId": "B",
+          "legendFormat": "limit",
+          "expr": "sum(kube_pod_container_resource_limits{namespace=\"rapatku\",container=\"asr\",resource=\"memory\"})"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "type": "timeseries",
+      "title": "Jumlah restart container asr",
+      "gridPos": {
+        "x": 12,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "min": 0,
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "legendFormat": "{{pod}}",
+          "expr": "kube_pod_container_status_restarts_total{namespace=\"rapatku\",container=\"asr\"}"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "Request per detik (backend-api)",
+      "gridPos": {
+        "x": 0,
+        "y": 16,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "legendFormat": "{{method}} {{path}} {{status}}",
+          "expr": "sum by (method,path,status) (rate(http_requests_total{namespace=\"rapatku\",job=~\".*backend-api.*\"}[1m]))"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "type": "timeseries",
+      "title": "Latency p50/p95/p99 request API (detik)",
+      "gridPos": {
+        "x": 12,
+        "y": 16,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "legendFormat": "p50",
+          "expr": "histogram_quantile(0.50, sum by (le) (rate(http_request_duration_seconds_bucket{namespace=\"rapatku\",job=~\".*backend-api.*\"}[5m])))"
+        },
+        {
+          "refId": "B",
+          "legendFormat": "p95",
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket{namespace=\"rapatku\",job=~\".*backend-api.*\"}[5m])))"
+        },
+        {
+          "refId": "C",
+          "legendFormat": "p99",
+          "expr": "histogram_quantile(0.99, sum by (le) (rate(http_request_duration_seconds_bucket{namespace=\"rapatku\",job=~\".*backend-api.*\"}[5m])))"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "type": "timeseries",
+      "title": "Tingkat error 5xx (backend-api)",
+      "gridPos": {
+        "x": 0,
+        "y": 24,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "legendFormat": "5xx / total",
+          "expr": "sum(rate(http_requests_total{namespace=\"rapatku\",job=~\".*backend-api.*\",status=~\"5..\"}[5m])) / sum(rate(http_requests_total{namespace=\"rapatku\",job=~\".*backend-api.*\"}[5m]))"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "type": "timeseries",
+      "title": "Antrean job (menunggu / diproses)",
+      "gridPos": {
+        "x": 12,
+        "y": 24,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "legendFormat": "menunggu",
+          "expr": "max(queue_length{namespace=\"rapatku\"})"
+        },
+        {
+          "refId": "B",
+          "legendFormat": "diproses",
+          "expr": "max(queue_processing{namespace=\"rapatku\"})"
+        },
+        {
+          "refId": "C",
+          "legendFormat": "in-flight ASR",
+          "expr": "sum(asr_jobs_in_flight{namespace=\"rapatku\"})"
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "type": "timeseries",
+      "title": "RTF ASR (p50/p95)",
+      "gridPos": {
+        "x": 0,
+        "y": 32,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "legendFormat": "p50",
+          "expr": "histogram_quantile(0.50, sum by (le) (rate(asr_rtf_bucket{namespace=\"rapatku\"}[15m])))"
+        },
+        {
+          "refId": "B",
+          "legendFormat": "p95",
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(asr_rtf_bucket{namespace=\"rapatku\"}[15m])))"
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "type": "timeseries",
+      "title": "Durasi proses job ASR p95 (detik)",
+      "gridPos": {
+        "x": 12,
+        "y": 32,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "legendFormat": "p95",
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(asr_processing_seconds_bucket{namespace=\"rapatku\"}[15m])))"
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "type": "timeseries",
+      "title": "Job ASR selesai per status",
+      "gridPos": {
+        "x": 0,
+        "y": 40,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "legendFormat": "{{status}}",
+          "expr": "sum by (status) (increase(asr_jobs_total{namespace=\"rapatku\"}[5m]))"
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "type": "timeseries",
+      "title": "Jumlah replika asr-service",
+      "gridPos": {
+        "x": 12,
+        "y": 40,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "legendFormat": "replika siap",
+          "expr": "kube_deployment_status_replicas_available{namespace=\"rapatku\",deployment=\"asr-service\"}"
+        },
+        {
+          "refId": "B",
+          "legendFormat": "diinginkan",
+          "expr": "kube_deployment_spec_replicas{namespace=\"rapatku\",deployment=\"asr-service\"}"
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "type": "timeseries",
+      "title": "Durasi peringkasan p95 (detik)",
+      "gridPos": {
+        "x": 0,
+        "y": 48,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "legendFormat": "p95",
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(summarizer_duration_seconds_bucket{namespace=\"rapatku\"}[15m])))"
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "type": "timeseries",
+      "title": "Penyebab restart terakhir (OOMKilled = 1)",
+      "gridPos": {
+        "x": 12,
+        "y": 48,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "legendFormat": "{{pod}}",
+          "expr": "kube_pod_container_status_last_terminated_reason{namespace=\"rapatku\",container=\"asr\",reason=\"OOMKilled\"}"
+        }
+      ]
+    }
   ]
 }

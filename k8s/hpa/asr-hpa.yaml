@@ -1,0 +1,15 @@
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata: { name: asr-service, namespace: rapatku }
+spec:
+  scaleTargetRef: { apiVersion: apps/v1, kind: Deployment, name: asr-service }
+  minReplicas: 1
+  maxReplicas: 2     # replika x request CPU tidak boleh melebihi core node (kalau tidak, pod Pending); naikkan ke 3 bila core cukup
+  metrics:
+    - type: Resource
+      resource: { name: cpu, target: { type: Utilization, averageUtilization: 70 } }   # terhadap REQUEST CPU
+  behavior:
+    scaleUp: { stabilizationWindowSeconds: 0, policies: [{ type: Pods, value: 1, periodSeconds: 60 }] }
+    # Scale-down lambat: job ASR panjang (menit) tidak boleh terputus hanya karena CPU turun sesaat.
+    # Pod yang dihentikan tetap mengembalikan job ke antrean lewat SIGTERM + terminationGracePeriodSeconds (60 dtk).
+    scaleDown: { stabilizationWindowSeconds: 300, policies: [{ type: Pods, value: 1, periodSeconds: 120 }] }

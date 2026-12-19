@@ -28,6 +28,10 @@ prometheus:
       limits:
         memory: 1Gi
 grafana:
+  admin:
+    existingSecret: grafana-admin          # dibuat oleh `make secret` (nilai dari .env, tidak masuk Git)
+    userKey: admin-user
+    passwordKey: admin-password
   service:
     type: NodePort
     nodePort: 30030

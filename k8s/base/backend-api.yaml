@@ -1,0 +1,40 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: backend-api, namespace: rapatku, labels: { app: backend-api } }
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: backend-api } }
+  template:
+    metadata: { labels: { app: backend-api } }
+    spec:
+      terminationGracePeriodSeconds: 30        # > --timeout-graceful-shutdown (20 dtk), lihat docs/kontrak.md
+      securityContext: { runAsNonRoot: true, runAsUser: 10001, runAsGroup: 10001, fsGroup: 10001 }
+      containers:
+        - name: backend-api
+          image: ghcr.io/saskyaangeline22/dockerlab-backend-api:latest
+          imagePullPolicy: IfNotPresent
+          ports: [{ name: http, containerPort: 8000 }]
+          envFrom: [{ configMapRef: { name: rapatku-config } }]
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: ["ALL"] }
+          resources:      # nilai awal (sama dengan compose); finalkan dari profiling
+            requests: { cpu: 100m, memory: 128Mi }
+            limits: { cpu: 500m, memory: 256Mi }
+          startupProbe: { httpGet: { path: /healthz, port: http }, periodSeconds: 3, failureThreshold: 20 }
+          readinessProbe: { httpGet: { path: /readyz, port: http }, periodSeconds: 5 }
+          livenessProbe: { httpGet: { path: /healthz, port: http }, periodSeconds: 10 }
+          volumeMounts:
+            - { name: audio, mountPath: /data/uploads }
+            - { name: tmp, mountPath: /tmp }
+      volumes:
+        - { name: audio, persistentVolumeClaim: { claimName: audio-data } }
+        - { name: tmp, emptyDir: {} }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: backend-api, namespace: rapatku, labels: { app: backend-api } }
+spec:
+  selector: { app: backend-api }
+  ports: [{ name: http, port: 8000, targetPort: http }]

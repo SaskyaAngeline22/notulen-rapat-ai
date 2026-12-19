@@ -1,52 +1,34 @@
 # RapatKu AI: Kubernetes dan Resource Management
 
-Bagian Anggota 3 (Raihana Ayla Azzahra, 25032014077): cluster Kubernetes, eksperimen requests/limits, HPA, uji OOM, self-healing, serta monitoring Prometheus dan Grafana.
+Semua service proposal ada di sini sebagai manifest Kustomize dan berjalan dengan **image asli** (bukan tiruan).
 
-Aplikasi RapatKu AI (frontend, backend-api, asr-service, summarizer) dibuat Anggota 1 dan 2. Semua angka di repo ini berasal dari **service tiruan (placeholder)** dengan beban CPU dan memori buatan, bukan Whisper asli. Pengukuran final dilakukan setelah image asli dipasang.
-
-## Isi repo
-
-| Folder | Isi |
+| Path | Isi |
 |---|---|
-| `k8s/kind-cluster.yaml` | Cluster kind (1 control-plane, 1 worker), port 8080 dan 3000 |
-| `k8s/base/` | Manifest Kustomize: namespace, PVC, Redis, frontend, asr-service tiruan |
-| `k8s/asr-hpa.yaml` | HPA asr-service (CPU 70%, 1 sampai 2 replika) |
-| `k8s/monitoring-values.yaml` | Pengaturan Prometheus dan Grafana (Helm) |
-| `k8s/dashboard-rapatku.json` | Dashboard Grafana: throttling, CPU, memori, restart |
-| `scripts/` | Skrip eksperimen dan penyalaan cluster |
-| `hasil/` | Data mentah dan ringkasan hasil uji |
+| `kind-cluster.yaml` | Cluster kind **satu node** (port host 8080 = frontend, 3000 = Grafana) |
+| `base/` | Namespace, ConfigMap, 3 PVC, Deployment+Service: redis, backend-api, asr-service, summarizer-service (+sidecar Ollama, init container penarik model), frontend (+exporter Nginx), mlflow |
+| `hpa/asr-hpa.yaml` | HPA asr-service: CPU 70% dari request, 1-2 replika, scale-down lambat (300 dtk) |
+| `overlays/skenario-a..e/` | Variasi `resources` asr-service untuk eksperimen (lihat `docs/eksperimen.md`) |
+| `overlays/final/` | Konfigurasi demo (B + HPA). Ubah setelah profiling |
+| `monitoring-values.yaml`, `monitoring/servicemonitors.yaml` | kube-prometheus-stack dan target scrape `/metrics` |
+| `dashboard-rapatku.json` | Dashboard Grafana: throttling, CPU, memori, restart, request, latency, error, antrean, RTF, replika, OOM |
 
 ## Menjalankan
 
 ```bash
-# 1. Buat cluster
-kind create cluster --config k8s/kind-cluster.yaml
-
-# 2. Siapkan rahasia (isi nilainya sendiri), lalu pasang manifest
-cp k8s/base/secret.env.example k8s/base/secret.env
-kubectl apply -k k8s/base
-
-# 3. Monitoring
-helm repo add prometheus-community https://prometheus-community.github.io/helm-charts
-helm install kps prometheus-community/kube-prometheus-stack -n monitoring --create-namespace -f k8s/monitoring-values.yaml
-kubectl -n monitoring create configmap rapatku-dashboard --from-file=rapatku-asr.json=k8s/dashboard-rapatku.json
-kubectl -n monitoring label configmap rapatku-dashboard grafana_dashboard=1
+cp .env.example .env              # isi GHCR_OWNER (saskyaangeline22) dan GRAFANA_ADMIN_PASSWORD
+make check-cgroup                 # harus cgroup v2
+make kind-up                      # cluster + metrics-server
+make kind-load                    # muat image lokal ke kind (atau push ke GHCR lalu biarkan kind menarik)
+make deploy                       # kubectl apply -k k8s/
+make monitoring                   # Prometheus + Grafana + dashboard + ServiceMonitor
+kubectl -n rapatku get pods -w    # pod summarizer lama saat pertama kali (menarik model Qwen ~1 GB)
 ```
 
-metrics-server perlu dipasang dengan opsi `--kubelet-insecure-tls` agar HPA dan `kubectl top` bekerja di kind. Setelah laptop atau WSL dimatikan, nyalakan lagi dengan `scripts/start_cluster.sh`. Grafana: `http://localhost:3000`.
+Buka `http://localhost:8080` (aplikasi) dan `http://localhost:3000` (Grafana, user `admin`).
 
-## Hasil sementara (beban tiruan)
+## Catatan penting
 
-| Eksperimen | Temuan |
-|---|---|
-| CPU limit 1, 2, 4 core (A, B, C) | Limit 1 core 2,3 sampai 2,7 kali lebih lambat daripada limit 2 core; pembanding proporsional 2 kali |
-| Throttling limit 1 core | 1835 dari 1841 periode terkena throttle (99,7%) |
-| Uji OOM (D) | OOMKilled (exit code 137) di limit 600Mi; aman di 640Mi ke atas |
-| HPA (E) | Median turun sekitar 14 sampai 30%; replika kedua melayani sekitar 79 detik setelah beban |
-| Self-healing | Pod pengganti siap dalam 17 detik (1 percobaan) |
-
-Batasan: sebagian besar uji hanya 1 putaran, kebisingan antarputaran sekitar 13 sampai 20%, dan hasil final menunggu image asli.
-
-## Tidak ada di repo
-
-`k8s/base/secret.env` (kredensial), bobot model, image Docker, dan rekaman rapat.
+- **Kapasitas node**: satu replika asr-service meminta 2 CPU; total request seluruh sistem sekitar 2,9 CPU. Replika kedua (HPA / skenario E) butuh node dengan minimal 5 sampai 6 core. Di 4 core replika kedua akan `Pending`; turunkan request asr atau jalankan E dengan request 1 CPU dan catat itu di laporan.
+- Secret: kredensial Grafana dibuat `make secret` dari `.env` (tidak masuk Git). MLflow hanya ClusterIP dan tidak diekspos keluar cluster, jadi tidak memakai kredensial.
+- Validasi manifest tanpa cluster: `make k8s-validate` (juga dijalankan CI).
+- Data lama dengan beban tiruan ada di `hasil/pilot-placeholder/`.

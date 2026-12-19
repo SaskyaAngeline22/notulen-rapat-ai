@@ -1,0 +1,13 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+# Skenario A (ketat): request 1 / limit 1 CPU, memori 3Gi. QoS Guaranteed.
+resources:
+  - ../../base
+patches:
+  - target: { kind: Deployment, name: asr-service }
+    patch: |-
+      - op: replace
+        path: /spec/template/spec/containers/0/resources
+        value:
+          requests: { cpu: "1", memory: 3Gi }
+          limits: { cpu: "1", memory: 3Gi }

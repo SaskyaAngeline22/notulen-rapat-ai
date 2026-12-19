@@ -1,13 +1,10 @@
 kind: Cluster
 apiVersion: kind.x-k8s.io/v1alpha4
 name: rapatku
+# SATU node: backend-api dan semua replika asr-service berbagi PVC audio (ReadWriteOnce) di node yang sama.
+# Bila ingin multi-node, audio harus pindah ke storage RWX (lihat docs/kontrak.md).
 nodes:
   - role: control-plane
     extraPortMappings:
-      - containerPort: 30080   # NodePort frontend
-        hostPort: 8080
-        protocol: TCP
-      - containerPort: 30030   # NodePort Grafana
-        hostPort: 3000
-        protocol: TCP
-  - role: worker
+      - { containerPort: 30080, hostPort: 8080, protocol: TCP }   # NodePort frontend
+      - { containerPort: 30030, hostPort: 3000, protocol: TCP }   # NodePort Grafana

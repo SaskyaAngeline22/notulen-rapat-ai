@@ -3,20 +3,32 @@ kind: Kustomization
 namespace: rapatku
 resources:
   - namespace.yaml
-  - pvc-audio.yaml
+  - pvc.yaml
   - redis.yaml
-  - frontend.yaml
+  - backend-api.yaml
   - asr-service.yaml
+  - summarizer-service.yaml
+  - frontend.yaml
+  - mlflow.yaml
 configMapGenerator:
-  - name: asr-placeholder-script
-    files:
-      - server.py=files/asr_placeholder.py
   - name: rapatku-config
     literals:
-      - REDIS_HOST=redis
+      - REDIS_URL=redis://redis:6379/0
+      - UPLOAD_DIR=/data/uploads
       - MAX_UPLOAD_MB=200
-      - MODEL_LOAD_SECONDS=10
-secretGenerator:
-  - name: rapatku-secret
-    envs:
-      - secret.env
+      - MAX_AUDIO_MINUTES=60
+      - SUMMARIZER_URL=http://summarizer-service:8001
+      - OLLAMA_MODEL=qwen2.5:1.5b-instruct
+      - WHISPER_MODEL=small
+      - WHISPER_COMPUTE_TYPE=int8
+      - WHISPER_LANGUAGE=id
+      - WHISPER_CPU_THREADS=4          # variabel kontrol: sama di semua skenario (lihat docs/eksperimen.md)
+      - SHUTDOWN_MODE=requeue
+generatorOptions:
+  disableNameSuffixHash: true         # nama tetap, supaya `kubectl rollout restart` tidak perlu ganti referensi
+images:
+  - { name: ghcr.io/saskyaangeline22/dockerlab-backend-api, newTag: latest }
+  - { name: ghcr.io/saskyaangeline22/dockerlab-asr-service, newTag: latest }
+  - { name: ghcr.io/saskyaangeline22/dockerlab-summarizer-service, newTag: latest }
+  - { name: ghcr.io/saskyaangeline22/dockerlab-frontend, newTag: latest }
+  - { name: ghcr.io/saskyaangeline22/dockerlab-mlflow, newTag: latest }

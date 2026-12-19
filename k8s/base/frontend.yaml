@@ -1,54 +1,52 @@
 apiVersion: apps/v1
 kind: Deployment
-metadata:
-  name: frontend
-  namespace: rapatku
-  labels:
-    app: frontend
+metadata: { name: frontend, namespace: rapatku, labels: { app: frontend } }
 spec:
   replicas: 1
-  selector:
-    matchLabels:
-      app: frontend
+  selector: { matchLabels: { app: frontend } }
   template:
-    metadata:
-      labels:
-        app: frontend
+    metadata: { labels: { app: frontend } }
     spec:
+      terminationGracePeriodSeconds: 15      # STOPSIGNAL SIGQUIT (graceful) di Dockerfile
       containers:
         - name: frontend
-          image: nginxinc/nginx-unprivileged:stable-alpine
-          ports:
-            - containerPort: 8080
+          image: ghcr.io/saskyaangeline22/dockerlab-frontend:latest
+          imagePullPolicy: IfNotPresent
+          ports: [{ name: http, containerPort: 8080 }]
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 101
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: ["ALL"] }
           resources:
-            requests:
-              cpu: 50m
-              memory: 64Mi
-            limits:
-              cpu: 250m
-              memory: 128Mi
-          readinessProbe:
-            httpGet:
-              path: /
-              port: 8080
-            periodSeconds: 5
-          livenessProbe:
-            httpGet:
-              path: /
-              port: 8080
-            initialDelaySeconds: 10
-            periodSeconds: 10
+            requests: { cpu: 50m, memory: 32Mi }
+            limits: { cpu: 250m, memory: 64Mi }
+          readinessProbe: { httpGet: { path: /readyz, port: http }, periodSeconds: 5 }
+          livenessProbe: { httpGet: { path: /healthz, port: http }, periodSeconds: 10 }
+          volumeMounts: [{ name: tmp, mountPath: /tmp }]   # pid dan temp Nginx
+        - name: nginx-exporter    # /metrics Nginx: membaca :8081/stub_status, menyajikan :9113/metrics
+          image: nginx/nginx-prometheus-exporter:1.3.0
+          args: ["--nginx.scrape-uri=http://127.0.0.1:8081/stub_status"]
+          ports: [{ name: metrics, containerPort: 9113 }]
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65534
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: ["ALL"] }
+          resources:
+            requests: { cpu: 10m, memory: 16Mi }
+            limits: { cpu: 100m, memory: 32Mi }
+      volumes:
+        - { name: tmp, emptyDir: {} }
 ---
 apiVersion: v1
 kind: Service
-metadata:
-  name: frontend
-  namespace: rapatku
+metadata: { name: frontend, namespace: rapatku, labels: { app: frontend } }
 spec:
-  type: NodePort
-  selector:
-    app: frontend
+  type: NodePort          # dipetakan ke host lewat extraPortMappings kind (tanpa Ingress)
+  selector: { app: frontend }
   ports:
-    - port: 8080
-      targetPort: 8080
-      nodePort: 30080
+    - { name: http, port: 8080, targetPort: http, nodePort: 30080 }
+    - { name: metrics, port: 9113, targetPort: metrics }

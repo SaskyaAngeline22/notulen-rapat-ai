@@ -1,0 +1,27 @@
+name: k8s-validate
+# Memastikan semua overlay Kustomize valid terhadap skema Kubernetes, dan uji metrik evaluasi lulus.
+on:
+  push: { branches: [main] }
+  pull_request:
+jobs:
+  manifests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pasang kustomize dan kubeconform
+        run: |
+          curl -sSL https://github.com/kubernetes-sigs/kustomize/releases/download/kustomize%2Fv5.4.3/kustomize_v5.4.3_linux_amd64.tar.gz | tar xz
+          curl -sSL https://github.com/yannh/kubeconform/releases/latest/download/kubeconform-linux-amd64.tar.gz | tar xz kubeconform
+          sudo mv kustomize kubeconform /usr/local/bin/
+      - name: Validasi overlay
+        run: |
+          for o in k8s/overlays/*/; do echo "== $o"; kustomize build "$o" | kubeconform -strict -summary; done
+          kustomize build k8s | kubeconform -strict -summary
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: python -m compileall -q asr-service backend-api summarizer-service eval scripts
+      - run: pip install -r eval/requirements.txt && python tests/test_eval.py

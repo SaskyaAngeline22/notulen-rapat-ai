@@ -9,7 +9,25 @@ WORKDIR /build
 COPY requirements.txt .
 RUN pip install -r requirements.txt
 
-# ---------- Stage 2: runtime ----------
+# ---------- Stage 2: model (bobot Whisper dikunci per revision dan masuk ke image, sesuai proposal) ----------
+# Pod tidak butuh internet saat start. Kunci revision: docs/model-card.md (jalankan scripts/pin-model-revisions.py),
+# lalu build dengan --build-arg WHISPER_REVISION=<sha>. Default 'main' hanya untuk percobaan lokal.
+FROM python:3.12-slim AS model
+ARG WHISPER_MODEL=small
+ARG WHISPER_REVISION=main
+ENV PIP_NO_CACHE_DIR=1 PIP_DISABLE_PIP_VERSION_CHECK=1
+RUN pip install huggingface_hub
+RUN python - <<'PY'
+import os
+from huggingface_hub import snapshot_download
+m, rev = os.environ["WHISPER_MODEL"], os.environ["WHISPER_REVISION"]
+d = f"/opt/models/faster-whisper-{m}"
+snapshot_download(f"Systran/faster-whisper-{m}", revision=rev, local_dir=d,
+                  allow_patterns=["config.json", "preprocessor_config.json", "model.bin", "tokenizer.json", "vocabulary.*"])
+open(os.path.join(d, "REVISION"), "w").write(rev + "\n")
+PY
+
+# ---------- Stage 3: runtime ----------
 FROM python:3.12-slim AS runtime
 ARG GIT_SHA=dev
 LABEL org.opencontainers.image.source="https://github.com/SaskyaAngeline22/notulen-rapat-ai" \
@@ -24,12 +42,13 @@ RUN apt-get update \
 
 RUN groupadd --gid 10001 app \
  && useradd  --uid 10001 --gid app --no-create-home --shell /usr/sbin/nologin app \
- && mkdir -p /data/uploads /models && chown -R app:app /data /models
+ && mkdir -p /data/uploads && chown -R app:app /data
 
-# Bobot model TIDAK dimasukkan ke image: disimpan di volume /models (diunduh sekali, atau dari DVC).
+# Bobot model ada di dalam image (/opt/models); tidak ada unduhan saat container start.
 ENV PATH="/opt/venv/bin:$PATH" PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 \
-    HF_HOME=/models/hf WHISPER_MODEL_DIR=/models
+    WHISPER_MODEL_DIR=/opt/models HF_HUB_OFFLINE=1
 COPY --from=builder /opt/venv /opt/venv
+COPY --from=model /opt/models /opt/models
 WORKDIR /app
 COPY --chown=app:app app ./app
 

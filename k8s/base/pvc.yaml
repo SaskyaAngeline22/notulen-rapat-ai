@@ -1,0 +1,23 @@
+# kind memakai StorageClass "standard" (local-path, ReadWriteOnce). Cluster kind dibuat SATU node
+# (k8s/kind-cluster.yaml) sehingga backend-api dan semua replika asr-service berada di node yang sama
+# dan dapat berbagi PVC audio-data (lihat docs/kontrak.md, pilihan (a)).
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata: { name: audio-data, namespace: rapatku }
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources: { requests: { storage: 5Gi } }   # 200 MB x ~20 berkas antre/diproses; audio dihapus setelah selesai
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata: { name: ollama-models, namespace: rapatku }
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources: { requests: { storage: 5Gi } }   # qwen2.5:1.5b-instruct sekitar 1 GB
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata: { name: mlflow-data, namespace: rapatku }
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources: { requests: { storage: 2Gi } }

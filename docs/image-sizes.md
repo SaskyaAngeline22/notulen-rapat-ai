@@ -9,3 +9,5 @@
 | frontend | `ghcr.io/saskyaangeline22/dockerlab-frontend:latest` | 71MB | 73757723 |
 | summarizer-service | `ghcr.io/saskyaangeline22/dockerlab-summarizer-service:latest` | 214MB | 223991748 |
 
+
+> Catatan: setelah bobot Whisper small dimasukkan ke image asr-service (sesuai proposal), ukurannya naik sekitar 0,5 GB. Jalankan ulang `make sizes` dan catat ukuran barunya.

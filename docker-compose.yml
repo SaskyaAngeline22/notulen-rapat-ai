@@ -50,8 +50,7 @@ services:
       SHUTDOWN_MODE: requeue       # atau: drain (lalu naikkan stop_grace_period di bawah)
       MAX_AUDIO_MINUTES: "60"      # job di atas batas ini ditolak dengan status failed
     volumes:
-      - uploads:/data/uploads
-      - models:/models
+      - uploads:/data/uploads      # bobot Whisper sudah ada di dalam image (/opt/models)
     tmpfs: [/tmp]                  # ffmpeg menulis WAV sementara di sini (hitung ke memori cgroup!)
     ports: ["127.0.0.1:9100:9100"]
     depends_on:
@@ -105,6 +104,18 @@ services:
       ollama: { condition: service_healthy }
     restart: "no"
 
+  # Experiment tracking dan model registry (proposal bagian 7). UI di http://localhost:5000; dipakai `make eval`.
+  mlflow:
+    build: ./mlflow
+    image: ghcr.io/${GHCR_OWNER:-OWNER}/dockerlab-mlflow:${TAG:-latest}
+    volumes: ["mlflow:/mlflow"]
+    tmpfs: [/tmp]
+    ports: ["127.0.0.1:5000:5000"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 512m
+    restart: unless-stopped
+
   frontend:
     <<: *hardening
     build: ./frontend
@@ -139,5 +150,5 @@ services:
 
 volumes:
   uploads:
-  models:
   ollama:
+  mlflow:

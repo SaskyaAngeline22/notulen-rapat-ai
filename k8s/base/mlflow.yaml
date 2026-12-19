@@ -1,0 +1,33 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: mlflow, namespace: rapatku, labels: { app: mlflow } }
+spec:
+  replicas: 1
+  strategy: { type: Recreate }
+  selector: { matchLabels: { app: mlflow } }
+  template:
+    metadata: { labels: { app: mlflow } }
+    spec:
+      securityContext: { runAsNonRoot: true, runAsUser: 10001, runAsGroup: 10001, fsGroup: 10001 }
+      containers:
+        - name: mlflow
+          image: ghcr.io/saskyaangeline22/dockerlab-mlflow:latest
+          imagePullPolicy: IfNotPresent
+          ports: [{ name: http, containerPort: 5000 }]
+          securityContext: { allowPrivilegeEscalation: false, capabilities: { drop: ["ALL"] } }
+          resources:
+            requests: { cpu: 100m, memory: 256Mi }
+            limits: { cpu: 500m, memory: 512Mi }
+          startupProbe: { httpGet: { path: /health, port: http, httpHeaders: [{ name: Host, value: "localhost:5000" }] }, periodSeconds: 5, failureThreshold: 24 }
+          readinessProbe: { httpGet: { path: /health, port: http, httpHeaders: [{ name: Host, value: "localhost:5000" }] }, periodSeconds: 10 }
+          livenessProbe: { httpGet: { path: /health, port: http, httpHeaders: [{ name: Host, value: "localhost:5000" }] }, periodSeconds: 20 }
+          volumeMounts: [{ name: data, mountPath: /mlflow }]
+      volumes:
+        - { name: data, persistentVolumeClaim: { claimName: mlflow-data } }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: mlflow, namespace: rapatku, labels: { app: mlflow } }
+spec:
+  selector: { app: mlflow }
+  ports: [{ name: http, port: 5000, targetPort: http }]

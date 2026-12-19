@@ -48,8 +48,8 @@ Wajib: `GET /healthz`, `GET /metrics`. Transkrip panjang dipotong per bagian di 
 
 ## Penyimpanan bersama
 
-Volume `uploads` (`/data/uploads`) harus terpasang di **backend-api dan asr-service**. Volume `models` (`/models`) hanya untuk asr-service.
-**Keputusan untuk peran 3:** di Kubernetes, PVC yang dipakai bersama banyak pod di node berbeda butuh `ReadWriteMany`, sedangkan storage class bawaan kind (local-path) hanya `ReadWriteOnce`. Karena HPA menyebar replika asr-service, pilih salah satu: (a) kind satu node, semua pod di node yang sama, (b) pasang NFS/RWX provisioner, atau (c) simpan audio di objek storage atau Redis. Putuskan bersama sebelum menulis manifest.
+Volume `uploads` (`/data/uploads`) harus terpasang di **backend-api dan asr-service**. Bobot Whisper tidak lagi memakai volume: sudah ada di dalam image asr-service (`/opt/models`, revision dikunci lewat build-arg `WHISPER_REVISION`).
+**Keputusan (peran 3): pilihan (a).** Cluster kind dibuat **satu node** (`k8s/kind-cluster.yaml`), sehingga backend-api dan semua replika asr-service berada di node yang sama dan dapat memakai satu PVC `audio-data` (ReadWriteOnce). Konsekuensi: percobaan multi-node tidak didukung tanpa storage RWX.
 
 ## Pasangan nilai shutdown (compose vs Kubernetes)
 

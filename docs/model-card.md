@@ -12,6 +12,8 @@
 
 ## Revision yang dikunci
 
+Bobot Whisper dibake ke image saat build: `docker build --build-arg WHISPER_REVISION=<sha> asr-service` (atau set `args` di compose/CI). Tanpa argumen, build memakai `main` dan hanya cocok untuk percobaan. Isi SHA di bawah dari `python scripts/pin-model-revisions.py`.
+
 Isi tabel ini dengan keluaran `python scripts/pin-model-revisions.py` pada hari model diunduh, lalu verifikasi ulang lisensi di halaman model.
 
 | Model | Revision (commit SHA) | Tanggal verifikasi lisensi |

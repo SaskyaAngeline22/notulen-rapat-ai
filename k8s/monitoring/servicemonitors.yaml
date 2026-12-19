@@ -1,0 +1,24 @@
+# Terapkan SETELAH kube-prometheus-stack terpasang (CRD ServiceMonitor harus sudah ada). Lihat Makefile: make monitoring.
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata: { name: rapatku-http, namespace: monitoring }
+spec:
+  namespaceSelector: { matchNames: [rapatku] }
+  selector: { matchExpressions: [{ key: app, operator: In, values: [backend-api, summarizer-service] }] }
+  endpoints: [{ port: http, path: /metrics, interval: 15s }]
+---
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata: { name: rapatku-asr, namespace: monitoring }
+spec:
+  namespaceSelector: { matchNames: [rapatku] }
+  selector: { matchLabels: { app: asr-service } }
+  endpoints: [{ port: metrics, path: /metrics, interval: 15s }]
+---
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata: { name: rapatku-frontend, namespace: monitoring }
+spec:
+  namespaceSelector: { matchNames: [rapatku] }
+  selector: { matchLabels: { app: frontend } }
+  endpoints: [{ port: metrics, path: /metrics, interval: 15s }]

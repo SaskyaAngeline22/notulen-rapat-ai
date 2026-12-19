@@ -69,9 +69,15 @@ def handle_signal(signum, _frame):
 def load_model():
     from faster_whisper import WhisperModel
     t0 = time.perf_counter()
-    model = WhisperModel(MODEL_SIZE, device=DEVICE, compute_type=COMPUTE_TYPE,
+    # Utamakan salinan di dalam image (offline, revision terkunci); kalau tidak ada, unduh dari Hugging Face.
+    local = os.path.join(MODEL_DIR, f"faster-whisper-{MODEL_SIZE}")
+    source = local if os.path.isdir(local) else MODEL_SIZE
+    rev_file = os.path.join(local, "REVISION")
+    revision = open(rev_file).read().strip() if os.path.isfile(rev_file) else "tidak-diketahui"
+    model = WhisperModel(source, device=DEVICE, compute_type=COMPUTE_TYPE,
                          download_root=MODEL_DIR, cpu_threads=CPU_THREADS)
-    log.info("model '%s' (%s/%s) dimuat dalam %.1f dtk", MODEL_SIZE, DEVICE, COMPUTE_TYPE, time.perf_counter() - t0)
+    log.info("model '%s' revision=%s (%s/%s, thread=%s) dimuat dalam %.1f dtk", MODEL_SIZE, revision,
+             DEVICE, COMPUTE_TYPE, CPU_THREADS, time.perf_counter() - t0)
     MODEL_LOADED.set(1)
     model_ready.set()
     return model

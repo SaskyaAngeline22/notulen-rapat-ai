@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Menyiapkan DVC untuk data uji dengan remote LOKAL (direktori/disk eksternal, bukan cloud pihak ketiga).
 # Pakai:  DVC_REMOTE=/mnt/d/notulen-dvc-remote ./scripts/dvc-setup.sh
-# Jalankan setelah data/test berisi data (lihat docs/data-uji.md). BELUM diuji end-to-end oleh penulis.
+# Jalankan setelah data/test berisi data (lihat docs/data-uji.md).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 REMOTE="${DVC_REMOTE:-../notulen-dvc-remote}"
