@@ -82,21 +82,22 @@ Maksimal 200 MB per berkas (ditegakkan backend-api dan Nginx) dan 60 menit audio
 - Multi-stage: `pip` dan aset build hanya ada di stage pertama. Frontend menyajikan aset prakompres dari stage `assets`.
 - Non-root (UID 10001, Nginx UID 101), root filesystem `read_only`, `cap_drop: ALL`, `no-new-privileges`. Verifikasi: `docker compose exec backend-api id`.
 - Pengecualian: `ollama` (image resmi, berjalan sebagai root dan menulis ke `/root/.ollama`), `redis`, dan `prometheus`.
-- Bobot Whisper small dimasukkan ke image `asr-service` saat build (sesuai proposal) dengan revision terkunci lewat build-arg `WHISPER_REVISION`; container tidak butuh internet saat start. Bukti: `make smoke-asr`.
-- Limit cgroup per service. Nilai `asr-service` dan `ollama` adalah nilai awal yang masih harus diukur.
+- Bobot Whisper small dimasukkan ke image `asr-service` saat build (sesuai proposal) dengan revision terkunci lewat build-arg `WHISPER_REVISION`; container tidak butuh internet saat start. Bukti: `make smoke-asr` (lulus, model `small` termuat dalam 2,0 detik tanpa jaringan).
+- Limit cgroup per service. Nilai `asr-service` sudah diukur lewat eksperimen: `memory.peak` sekitar 1,05 GiB, dan batas CPU 2 sudah cukup (throttling 4% sampai 9%, RTF sekitar 0,5). Rinciannya ada di [`docs/laporan-eksperimen.md`](docs/laporan-eksperimen.md). Nilai `ollama` belum diukur.
 
 ## Ukuran image
 
-Diukur 16 Des 2026 (rincian di [`docs/image-sizes.md`](docs/image-sizes.md)).
+Diukur 20 Des 2026 (catatan lengkap dan bertanggal di [`docs/image-sizes.md`](docs/image-sizes.md); jalankan `make sizes` untuk angka terbaru).
 
 | Service | Ukuran |
 |---|---|
-| frontend | 71 MB |
-| summarizer-service | 214 MB |
-| backend-api | 233 MB |
-| asr-service | 1,3 GB |
+| frontend | 73,7 MB |
+| summarizer-service | 224 MB |
+| backend-api | 244 MB |
+| mlflow | 1,32 GB |
+| asr-service | sekitar 2,3 GB (2.315.274.913 byte, atau 2,2 GiB) |
 
-`asr-service` paling besar karena membawa pustaka Python untuk faster-whisper dan ffmpeg. Ukuran di atas diukur sebelum bobot model dibake; jalankan `make sizes` untuk angka terbaru (naik sekitar 0,5 GB).
+`asr-service` paling besar karena membawa pustaka Python untuk faster-whisper, ffmpeg, dan bobot model Whisper small (naik dari 1,3 GB sebelum bobot dimasukkan ke image).
 
 ## GHCR
 
@@ -113,7 +114,9 @@ Token butuh scope `write:packages`.
 
 ## Kubernetes dan eksperimen sumber daya
 
-Semua service punya manifest di `k8s/` (Kustomize), HPA, probe, requests/limits, dan monitoring Prometheus/Grafana. Cara pasang: [`k8s/README.md`](k8s/README.md). Urutan kerja, skenario A-E, dan checklist bukti: [`docs/eksperimen.md`](docs/eksperimen.md). Template laporan: [`docs/laporan-eksperimen.md`](docs/laporan-eksperimen.md).
+Semua service punya manifest di `k8s/` (Kustomize), HPA, probe, requests/limits, dan monitoring Prometheus/Grafana. Cara pasang: [`k8s/README.md`](k8s/README.md). Urutan kerja, skenario A-E, dan checklist bukti: [`docs/eksperimen.md`](docs/eksperimen.md). Laporan eksperimen: [`docs/laporan-eksperimen.md`](docs/laporan-eksperimen.md). Ringkasan tabel dan grafik hasil: [`docs/hasil-eksperimen/`](docs/hasil-eksperimen/).
+
+Catatan penting untuk node 4 core: dengan request bawaan (2 CPU per replika), replika kedua dari HPA atau skenario E berstatus Pending (*Insufficient cpu* dan *Insufficient memory*). Gunakan overlay `skenario-e-adil` (request 1 CPU / 1536 Mi, limit tetap 2 CPU / 3 Gi, QoS Burstable). Eksperimen memakai audio 1 menit (bukan 5 menit seperti di `docs/eksperimen.md`), skenario D memakai 300 detik dengan 1 pengguna, dan data pilot 300 detik diarsipkan di `hasil-arsip/`.
 
 ## Eksperimen OS
 
@@ -132,19 +135,28 @@ Hasil pengamatan dicatat di [`docs/analisis-os.md`](docs/analisis-os.md). Catata
 - Build image `backend-api`, `asr-service`, `frontend`, dan `summarizer-service` berhasil.
 - Uji requeue pada sistem sungguhan: audio 9 menit 37 detik, `docker compose stop asr-service` berakhir dengan exit 0 dalam 19,6 detik, job kembali `queued`, lalu `done` setelah worker dinyalakan lagi.
 
+**Sudah diuji di kind (4 core, RAM 7,8 GiB, WSL2):**
+
+- `make k8s-validate`: ketujuh overlay lolos kubeconform. Workflow `k8s-validate` hijau di GitHub Actions (commit `7fef739`).
+- `make smoke-asr`: lulus.
+- Skenario A, B, C (1, 2, 4 pengguna, 3 ulangan, 600 detik), D (OOM, 3 ulangan, 300 detik, 1 pengguna), dan E adil (4 pengguna, 3 ulangan). Data mentah di `hasil/`, ringkasan di `docs/hasil-eksperimen/`.
+- Evaluasi ASR pada 200 klip FLEURS: WER tiny 0,533, base 0,344, small 0,164 (dicatat di MLflow, rinciannya di `docs/model-card.md`).
+- `cgroup-test.sh`, mode `drain`, dan grace period pendek. Hasilnya di `docs/analisis-os.md`.
+- Prometheus dan Grafana (kube-prometheus-stack) di kind, termasuk demo HPA.
+
 **Sudah diuji dengan Redis sungguhan dan model Whisper tiruan:** validasi unggahan (415, 400, 413), alur job, ekspor MD dan DOCX, konversi ffmpeg, metrik API, `/healthz` dan `/readyz` (termasuk saat Redis mati), serta penolakan audio di atas batas durasi (termasuk webm tanpa header durasi). Antarmuka diuji di Chrome dengan mikrofon palsu dan API tiruan.
 
-**Divalidasi tanpa cluster:** semua overlay Kustomize lolos `kubeconform` (`make k8s-validate`, juga di CI), dan `scripts/locustfile.py` serta `scripts/analyze_results.py` diuji terhadap API tiruan.
+**Belum diuji atau belum dicatat:**
 
-**Belum diuji atau belum dicatat (butuh perangkat Docker/kind):** build image asr dengan bobot model, `make smoke-asr`, `make kind-up` sampai `make skenario`, seluruh data `hasil/skenario-*`, evaluasi WER/ROUGE, serta:
-
-- Mode `drain`, grace period terlalu pendek, dan `cgroup-test.sh` (kolom hasil di `docs/analisis-os.md` masih kosong).
-- Eksekusi workflow di GitHub dan push ke GHCR (periksa tab Actions dan Packages).
-- Tag `prometheus:v2.55.1` (profil `monitoring` belum dijalankan). Image `ollama/ollama:latest` sebaiknya disematkan ke tag tertentu.
+- Evaluasi peringkasan (ROUGE dan action items): data referensi (`data/test/summary/*.json`) belum dibuat.
+- Uji Nginx SIGQUIT vs SIGTERM dan perbandingan shell-form (kolomnya di `docs/analisis-os.md` ditandai "tidak diuji").
+- Hasil workflow `build-push` dan push ke GHCR (periksa tab Actions dan Packages).
+- Profil `monitoring` di Docker Compose (Prometheus `v2.55.1`). Image `ollama/ollama:latest` sebaiknya disematkan ke tag tertentu.
 
 **Batasan yang diketahui:**
 
-- Job yatim di `jobs:processing` setelah SIGKILL belum dipulihkan otomatis.
+- Job yatim di `jobs:processing` setelah SIGKILL belum dipulihkan otomatis (terbukti pada uji grace period 2 detik).
 - Redis tanpa persistensi, sehingga antrean dan hasil hilang saat Redis restart.
 - Audio dihapus setelah diproses (`KEEP_AUDIO=true` untuk menyimpan).
 - Belum ada autentikasi. Notulen tersimpan 24 jam dan terlihat oleh semua pengguna.
+- Audio uji eksperimen adalah sambungan klip bacaan FLEURS, bukan rapat sungguhan, sehingga WER tidak mewakili percakapan rapat.
