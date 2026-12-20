@@ -1,0 +1,1 @@
+pod/asr-service-67687d4876-ptcg6 usage_usec 319006500 user_usec 210029838 system_usec 108976662 nice_usec 0 nr_periods 1943 nr_throttled 0 throttled_usec 0 nr_bursts 0 burst_usec 0 

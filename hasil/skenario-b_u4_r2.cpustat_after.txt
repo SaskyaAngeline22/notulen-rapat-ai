@@ -1,0 +1,1 @@
+pod/asr-service-548d9bdcfb-tkbxg usage_usec 2023731016 user_usec 1413600807 system_usec 610130209 nice_usec 0 nr_periods 12383 nr_throttled 514 throttled_usec 6468248 nr_bursts 0 burst_usec 0 

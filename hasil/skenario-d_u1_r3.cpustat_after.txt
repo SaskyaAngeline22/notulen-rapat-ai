@@ -1,0 +1,1 @@
+pod/asr-service-7d6df6bd57-g6f54 usage_usec 5310606 user_usec 4296799 system_usec 1013807 nice_usec 0 nr_periods 283 nr_throttled 17 throttled_usec 2476898 nr_bursts 0 burst_usec 0 

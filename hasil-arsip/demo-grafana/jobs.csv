@@ -1,0 +1,13 @@
+id,status,audio_seconds,asr_seconds,rtf,worker,e2e_seconds
+be803422824a,done,60.0,34.91,0.582,asr-service-6cc8c77854-l2lhm,54.60
+199795d57f48,done,60.0,43.35,0.722,asr-service-6cc8c77854-l2lhm,84.84
+ee0a2d4b04bf,done,60.0,34.85,0.581,asr-service-6cc8c77854-l2lhm,120.97
+36a40a1741b4,done,60.0,36.39,0.606,asr-service-6cc8c77854-l2lhm,157.07
+519b0faa2405,done,60.0,33.55,0.559,asr-service-6cc8c77854-l2lhm,136.55
+b01b2e81c80a,done,60.0,38.54,0.642,asr-service-6cc8c77854-l2lhm,144.56
+4cff65e8af43,done,60.0,38.22,0.637,asr-service-6cc8c77854-l2lhm,142.56
+dcce929edd52,done,60.0,39.33,0.656,asr-service-6cc8c77854-l2lhm,152.61
+23f70a5a1493,done,60.0,38.77,0.646,asr-service-6cc8c77854-l2lhm,154.61
+423d4005679a,done,60.0,39.92,0.665,asr-service-6cc8c77854-l2lhm,156.74
+15819d0f98b3,done,60.0,37.17,0.619,asr-service-6cc8c77854-l2lhm,158.77
+db1aabf72658,done,60.0,38.51,0.642,asr-service-6cc8c77854-l2lhm,148.66

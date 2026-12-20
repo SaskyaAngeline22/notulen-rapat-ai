@@ -102,8 +102,11 @@ def main():
         pv = run.groupby(["pengguna", "skenario"])[col].median().unstack("skenario")
         if pv.dropna(how="all").empty:
             continue
-        ax = pv.plot(kind="bar", figsize=(7, 4)); ax.set_ylabel(title); ax.set_xlabel("pengguna konkuren"); ax.set_title(title); plt.xticks(rotation=0)
-        plt.tight_layout(); plt.savefig(os.path.join(a.out, fn + ".png"), dpi=150); plt.close()
+        pv = pv.rename(columns={"E": "E (adil)"})
+        ax = pv.plot(kind="bar", figsize=(8, 4)); ax.set_ylabel(title); ax.set_xlabel("pengguna konkuren"); ax.set_title(title); plt.xticks(rotation=0)
+        for c in ax.containers: ax.bar_label(c, labels=[f"{v:.3g}" if v == v else "" for v in c.datavalues], fontsize=7, padding=1)
+        ax.legend(title="skenario", loc="upper left", bbox_to_anchor=(1.01, 1))
+        plt.tight_layout(); plt.savefig(os.path.join(a.out, fn + ".png"), dpi=150, bbox_inches="tight"); plt.close()
 
     with open(os.path.join(a.out, "ringkasan.md"), "w") as f:
         f.write("# Ringkasan eksperimen (dibuat otomatis oleh scripts/analyze_results.py)\n\nMedian antar-ulangan. n_ulangan kecil = jangan digeneralisasi.\n\n")

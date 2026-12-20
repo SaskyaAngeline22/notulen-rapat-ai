@@ -1,0 +1,14 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+# Skenario E (adil): konfigurasi E + HPA, tetapi REQUEST diturunkan (cpu 1, memori 1536Mi) agar replika kedua muat di node 4 core. Limit sama dengan B (cpu 2, memori 3Gi). QoS jadi Burstable.
+resources:
+  - ../../base
+  - ../../hpa
+patches:
+  - target: { kind: Deployment, name: asr-service }
+    patch: |-
+      - op: replace
+        path: /spec/template/spec/containers/0/resources
+        value:
+          requests: { cpu: "1", memory: 1536Mi }
+          limits: { cpu: "2", memory: 3Gi }

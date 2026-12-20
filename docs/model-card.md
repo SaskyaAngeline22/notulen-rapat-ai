@@ -26,7 +26,19 @@ Isi tabel ini dengan keluaran `python scripts/pin-model-revisions.py` pada hari 
 
 ## Konfigurasi terpilih (dicatat di MLflow Model Registry)
 
-Isi setelah baseline: ukuran model, compute_type, jumlah thread, beam size, VAD, dan `prompt_sha1` peringkas (dicatat otomatis oleh `eval/eval_summary.py`).
+Konfigurasi layanan asr-service (sumber: `asr-service/app/worker.py`, `docker-compose.yml`, `k8s/base/kustomization.yaml`):
+
+| Parameter | Nilai |
+|---|---|
+| Ukuran model | small (revision di tabel atas) |
+| compute_type | int8 |
+| Bahasa | id |
+| Jumlah thread CPU | 4 di Kubernetes (`WHISPER_CPU_THREADS=4`); default library di Docker Compose |
+| Beam size | 5 (default `WHISPER_BEAM_SIZE`) |
+| VAD | aktif (`vad_filter=True`) |
+| `prompt_sha1` peringkas | belum diisi: `eval-summary` belum dijalankan (data referensi ringkasan belum tersedia) |
+
+Alasan memilih small: pada 200 klip FLEURS, WER 0,164 (tiny 0,533, base 0,344), memenuhi target proposal WER <= 20%, dengan RTF 0,514 (<= 1,0). Hasil tercatat di MLflow (run `small-int8-fleurs`, `base-int8-fleurs`, `tiny-int8-fleurs`).
 
 ## Keterbatasan yang diketahui
 

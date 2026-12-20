@@ -1,0 +1,312 @@
+1797705328
+NAME                                  CPU(cores)   MEMORY(bytes)   
+asr-service-548d9bdcfb-tkbxg          1647m        703Mi           
+backend-api-d9c67b46c-pjvfv           7m           63Mi            
+frontend-59677555b8-rctnq             1m           9Mi             
+mlflow-c4bc45dff-bdwnl                2m           372Mi           
+redis-758cdb88bc-9h4cm                6m           11Mi            
+summarizer-service-5c8df5b858-gnft2   16m          1827Mi          
+1797705343
+NAME                                  CPU(cores)   MEMORY(bytes)   
+asr-service-548d9bdcfb-tkbxg          1698m        781Mi           
+backend-api-d9c67b46c-pjvfv           5m           62Mi            
+frontend-59677555b8-rctnq             1m           9Mi             
+mlflow-c4bc45dff-bdwnl                3m           372Mi           
+redis-758cdb88bc-9h4cm                6m           12Mi            
+summarizer-service-5c8df5b858-gnft2   332m         1828Mi          
+1797705358
+NAME                                  CPU(cores)   MEMORY(bytes)   
+asr-service-548d9bdcfb-tkbxg          1552m        700Mi           
+backend-api-d9c67b46c-pjvfv           6m           62Mi            
+frontend-59677555b8-rctnq             1m           9Mi             
+mlflow-c4bc45dff-bdwnl                2m           372Mi           
+redis-758cdb88bc-9h4cm                7m           12Mi            
+summarizer-service-5c8df5b858-gnft2   424m         1828Mi          
+1797705374
+NAME                                  CPU(cores)   MEMORY(bytes)   
+asr-service-548d9bdcfb-tkbxg          1674m        679Mi           
+backend-api-d9c67b46c-pjvfv           6m           62Mi            
+frontend-59677555b8-rctnq             1m           9Mi             
+mlflow-c4bc45dff-bdwnl                2m           372Mi           
+redis-758cdb88bc-9h4cm                7m           12Mi            
+summarizer-service-5c8df5b858-gnft2   589m         1827Mi          
+1797705389
+NAME                                  CPU(cores)   MEMORY(bytes)   
+asr-service-548d9bdcfb-tkbxg          1723m        742Mi           
+backend-api-d9c67b46c-pjvfv           8m           60Mi            
+frontend-59677555b8-rctnq             2m           9Mi             
+mlflow-c4bc45dff-bdwnl                2m           372Mi           
+redis-758cdb88bc-9h4cm                7m           12Mi            
+summarizer-service-5c8df5b858-gnft2   11m          1827Mi          
+1797705404
+NAME                                  CPU(cores)   MEMORY(bytes)   
+asr-service-548d9bdcfb-tkbxg          1611m        677Mi           
+backend-api-d9c67b46c-pjvfv           8m           59Mi            
+frontend-59677555b8-rctnq             2m           9Mi             
+mlflow-c4bc45dff-bdwnl                2m           372Mi           
+redis-758cdb88bc-9h4cm                7m           12Mi            
+summarizer-service-5c8df5b858-gnft2   1024m        1827Mi          
+1797705419
+NAME                                  CPU(cores)   MEMORY(bytes)   
+asr-service-548d9bdcfb-tkbxg          1542m        716Mi           
+backend-api-d9c67b46c-pjvfv           7m           60Mi            
+frontend-59677555b8-rctnq             2m           9Mi             
+mlflow-c4bc45dff-bdwnl                3m           372Mi           
+redis-758cdb88bc-9h4cm                7m           12Mi            
+summarizer-service-5c8df5b858-gnft2   12m          1828Mi          
+1797705434
+NAME                                  CPU(cores)   MEMORY(bytes)   
+asr-service-548d9bdcfb-tkbxg          1667m        673Mi           
+backend-api-d9c67b46c-pjvfv           7m           60Mi            
+frontend-59677555b8-rctnq             2m           9Mi             
+mlflow-c4bc45dff-bdwnl                2m           372Mi           
+redis-758cdb88bc-9h4cm                7m           12Mi            
+summarizer-service-5c8df5b858-gnft2   12m          1828Mi          
+1797705450
+NAME                                  CPU(cores)   MEMORY(bytes)   
+asr-service-548d9bdcfb-tkbxg          1591m        733Mi           
+backend-api-d9c67b46c-pjvfv           7m           60Mi            
+frontend-59677555b8-rctnq             2m           9Mi             
+mlflow-c4bc45dff-bdwnl                3m           372Mi           
+redis-758cdb88bc-9h4cm                7m           12Mi            
+summarizer-service-5c8df5b858-gnft2   788m         1827Mi          
+1797705465
+NAME                                  CPU(cores)   MEMORY(bytes)   
+asr-service-548d9bdcfb-tkbxg          1644m        677Mi           
+backend-api-d9c67b46c-pjvfv           8m           61Mi            
+frontend-59677555b8-rctnq             2m           9Mi             
+mlflow-c4bc45dff-bdwnl                2m           372Mi           
+redis-758cdb88bc-9h4cm                7m           12Mi            
+summarizer-service-5c8df5b858-gnft2   15m          1827Mi          
+1797705480
+NAME                                  CPU(cores)   MEMORY(bytes)   
+asr-service-548d9bdcfb-tkbxg          1644m        677Mi           
+backend-api-d9c67b46c-pjvfv           7m           61Mi            
+frontend-59677555b8-rctnq             2m           9Mi             
+mlflow-c4bc45dff-bdwnl                3m           372Mi           
+redis-758cdb88bc-9h4cm                6m           12Mi            
+summarizer-service-5c8df5b858-gnft2   812m         1827Mi          
+1797705496
+NAME                                  CPU(cores)   MEMORY(bytes)   
+asr-service-548d9bdcfb-tkbxg          1621m        760Mi           
+backend-api-d9c67b46c-pjvfv           8m           61Mi            
+frontend-59677555b8-rctnq             1m           9Mi             
+mlflow-c4bc45dff-bdwnl                3m           372Mi           
+redis-758cdb88bc-9h4cm                6m           12Mi            
+summarizer-service-5c8df5b858-gnft2   19m          1827Mi          
+1797705511
+NAME                                  CPU(cores)   MEMORY(bytes)   
+asr-service-548d9bdcfb-tkbxg          1520m        681Mi           
+backend-api-d9c67b46c-pjvfv           8m           61Mi            
+frontend-59677555b8-rctnq             2m           9Mi             
+mlflow-c4bc45dff-bdwnl                3m           372Mi           
+redis-758cdb88bc-9h4cm                8m           12Mi            
+summarizer-service-5c8df5b858-gnft2   1157m        1827Mi          
+1797705526
+NAME                                  CPU(cores)   MEMORY(bytes)   
+asr-service-548d9bdcfb-tkbxg          1701m        771Mi           
+backend-api-d9c67b46c-pjvfv           7m           61Mi            
+frontend-59677555b8-rctnq             2m           9Mi             
+mlflow-c4bc45dff-bdwnl                3m           372Mi           
+redis-758cdb88bc-9h4cm                6m           12Mi            
+summarizer-service-5c8df5b858-gnft2   15m          1827Mi          
+1797705541
+NAME                                  CPU(cores)   MEMORY(bytes)   
+asr-service-548d9bdcfb-tkbxg          1588m        730Mi           
+backend-api-d9c67b46c-pjvfv           8m           61Mi            
+frontend-59677555b8-rctnq             2m           9Mi             
+mlflow-c4bc45dff-bdwnl                3m           372Mi           
+redis-758cdb88bc-9h4cm                7m           12Mi            
+summarizer-service-5c8df5b858-gnft2   934m         1827Mi          
+1797705556
+NAME                                  CPU(cores)   MEMORY(bytes)   
+asr-service-548d9bdcfb-tkbxg          1576m        674Mi           
+backend-api-d9c67b46c-pjvfv           7m           61Mi            
+frontend-59677555b8-rctnq             2m           9Mi             
+mlflow-c4bc45dff-bdwnl                2m           372Mi           
+redis-758cdb88bc-9h4cm                7m           12Mi            
+summarizer-service-5c8df5b858-gnft2   20m          1827Mi          
+1797705572
+NAME                                  CPU(cores)   MEMORY(bytes)   
+asr-service-548d9bdcfb-tkbxg          1576m        674Mi           
+backend-api-d9c67b46c-pjvfv           8m           61Mi            
+frontend-59677555b8-rctnq             2m           9Mi             
+mlflow-c4bc45dff-bdwnl                3m           372Mi           
+redis-758cdb88bc-9h4cm                7m           12Mi            
+summarizer-service-5c8df5b858-gnft2   917m         1827Mi          
+1797705587
+NAME                                  CPU(cores)   MEMORY(bytes)   
+asr-service-548d9bdcfb-tkbxg          1684m        754Mi           
+backend-api-d9c67b46c-pjvfv           7m           61Mi            
+frontend-59677555b8-rctnq             1m           9Mi             
+mlflow-c4bc45dff-bdwnl                2m           372Mi           
+redis-758cdb88bc-9h4cm                7m           12Mi            
+summarizer-service-5c8df5b858-gnft2   26m          1827Mi          
+1797705602
+NAME                                  CPU(cores)   MEMORY(bytes)   
+asr-service-548d9bdcfb-tkbxg          1670m        733Mi           
+backend-api-d9c67b46c-pjvfv           8m           60Mi            
+frontend-59677555b8-rctnq             2m           9Mi             
+mlflow-c4bc45dff-bdwnl                3m           372Mi           
+redis-758cdb88bc-9h4cm                7m           12Mi            
+summarizer-service-5c8df5b858-gnft2   675m         1827Mi          
+1797705617
+NAME                                  CPU(cores)   MEMORY(bytes)   
+asr-service-548d9bdcfb-tkbxg          1594m        673Mi           
+backend-api-d9c67b46c-pjvfv           7m           60Mi            
+frontend-59677555b8-rctnq             2m           9Mi             
+mlflow-c4bc45dff-bdwnl                2m           372Mi           
+redis-758cdb88bc-9h4cm                7m           12Mi            
+summarizer-service-5c8df5b858-gnft2   17m          1827Mi          
+1797705632
+NAME                                  CPU(cores)   MEMORY(bytes)   
+asr-service-548d9bdcfb-tkbxg          1594m        673Mi           
+backend-api-d9c67b46c-pjvfv           8m           60Mi            
+frontend-59677555b8-rctnq             2m           9Mi             
+mlflow-c4bc45dff-bdwnl                3m           372Mi           
+redis-758cdb88bc-9h4cm                7m           12Mi            
+summarizer-service-5c8df5b858-gnft2   672m         1827Mi          
+1797705648
+NAME                                  CPU(cores)   MEMORY(bytes)   
+asr-service-548d9bdcfb-tkbxg          1643m        678Mi           
+backend-api-d9c67b46c-pjvfv           7m           60Mi            
+frontend-59677555b8-rctnq             2m           9Mi             
+mlflow-c4bc45dff-bdwnl                2m           372Mi           
+redis-758cdb88bc-9h4cm                7m           12Mi            
+summarizer-service-5c8df5b858-gnft2   294m         1828Mi          
+1797705663
+NAME                                  CPU(cores)   MEMORY(bytes)   
+asr-service-548d9bdcfb-tkbxg          1643m        678Mi           
+backend-api-d9c67b46c-pjvfv           8m           60Mi            
+frontend-59677555b8-rctnq             2m           9Mi             
+mlflow-c4bc45dff-bdwnl                2m           372Mi           
+redis-758cdb88bc-9h4cm                6m           12Mi            
+summarizer-service-5c8df5b858-gnft2   657m         1827Mi          
+1797705678
+NAME                                  CPU(cores)   MEMORY(bytes)   
+asr-service-548d9bdcfb-tkbxg          1684m        759Mi           
+backend-api-d9c67b46c-pjvfv           8m           61Mi            
+frontend-59677555b8-rctnq             2m           9Mi             
+mlflow-c4bc45dff-bdwnl                3m           372Mi           
+redis-758cdb88bc-9h4cm                7m           12Mi            
+summarizer-service-5c8df5b858-gnft2   157m         1828Mi          
+1797705693
+NAME                                  CPU(cores)   MEMORY(bytes)   
+asr-service-548d9bdcfb-tkbxg          1607m        697Mi           
+backend-api-d9c67b46c-pjvfv           8m           61Mi            
+frontend-59677555b8-rctnq             2m           9Mi             
+mlflow-c4bc45dff-bdwnl                2m           372Mi           
+redis-758cdb88bc-9h4cm                7m           12Mi            
+summarizer-service-5c8df5b858-gnft2   503m         1827Mi          
+1797705708
+NAME                                  CPU(cores)   MEMORY(bytes)   
+asr-service-548d9bdcfb-tkbxg          1720m        678Mi           
+backend-api-d9c67b46c-pjvfv           7m           61Mi            
+frontend-59677555b8-rctnq             2m           9Mi             
+mlflow-c4bc45dff-bdwnl                2m           372Mi           
+redis-758cdb88bc-9h4cm                7m           12Mi            
+summarizer-service-5c8df5b858-gnft2   503m         1827Mi          
+1797705723
+NAME                                  CPU(cores)   MEMORY(bytes)   
+asr-service-548d9bdcfb-tkbxg          1618m        718Mi           
+backend-api-d9c67b46c-pjvfv           8m           61Mi            
+frontend-59677555b8-rctnq             2m           9Mi             
+mlflow-c4bc45dff-bdwnl                3m           372Mi           
+redis-758cdb88bc-9h4cm                7m           12Mi            
+summarizer-service-5c8df5b858-gnft2   371m         1827Mi          
+1797705738
+NAME                                  CPU(cores)   MEMORY(bytes)   
+asr-service-548d9bdcfb-tkbxg          1709m        771Mi           
+backend-api-d9c67b46c-pjvfv           6m           61Mi            
+frontend-59677555b8-rctnq             2m           9Mi             
+mlflow-c4bc45dff-bdwnl                3m           372Mi           
+redis-758cdb88bc-9h4cm                7m           12Mi            
+summarizer-service-5c8df5b858-gnft2   371m         1827Mi          
+1797705754
+NAME                                  CPU(cores)   MEMORY(bytes)   
+asr-service-548d9bdcfb-tkbxg          1553m        702Mi           
+backend-api-d9c67b46c-pjvfv           8m           61Mi            
+frontend-59677555b8-rctnq             2m           9Mi             
+mlflow-c4bc45dff-bdwnl                2m           372Mi           
+redis-758cdb88bc-9h4cm                7m           12Mi            
+summarizer-service-5c8df5b858-gnft2   398m         1827Mi          
+1797705769
+NAME                                  CPU(cores)   MEMORY(bytes)   
+asr-service-548d9bdcfb-tkbxg          1719m        780Mi           
+backend-api-d9c67b46c-pjvfv           7m           60Mi            
+frontend-59677555b8-rctnq             2m           9Mi             
+mlflow-c4bc45dff-bdwnl                2m           372Mi           
+redis-758cdb88bc-9h4cm                8m           12Mi            
+summarizer-service-5c8df5b858-gnft2   877m         1827Mi          
+1797705784
+NAME                                  CPU(cores)   MEMORY(bytes)   
+asr-service-548d9bdcfb-tkbxg          1613m        713Mi           
+backend-api-d9c67b46c-pjvfv           8m           60Mi            
+frontend-59677555b8-rctnq             2m           9Mi             
+mlflow-c4bc45dff-bdwnl                3m           372Mi           
+redis-758cdb88bc-9h4cm                7m           12Mi            
+summarizer-service-5c8df5b858-gnft2   877m         1827Mi          
+1797705799
+NAME                                  CPU(cores)   MEMORY(bytes)   
+asr-service-548d9bdcfb-tkbxg          1657m        668Mi           
+backend-api-d9c67b46c-pjvfv           7m           61Mi            
+frontend-59677555b8-rctnq             2m           9Mi             
+mlflow-c4bc45dff-bdwnl                3m           372Mi           
+redis-758cdb88bc-9h4cm                7m           12Mi            
+summarizer-service-5c8df5b858-gnft2   497m         1827Mi          
+1797705814
+NAME                                  CPU(cores)   MEMORY(bytes)   
+asr-service-548d9bdcfb-tkbxg          1544m        720Mi           
+backend-api-d9c67b46c-pjvfv           8m           61Mi            
+frontend-59677555b8-rctnq             2m           9Mi             
+mlflow-c4bc45dff-bdwnl                3m           372Mi           
+redis-758cdb88bc-9h4cm                7m           12Mi            
+summarizer-service-5c8df5b858-gnft2   497m         1827Mi          
+1797705829
+NAME                                  CPU(cores)   MEMORY(bytes)   
+asr-service-548d9bdcfb-tkbxg          1657m        673Mi           
+backend-api-d9c67b46c-pjvfv           7m           61Mi            
+frontend-59677555b8-rctnq             2m           9Mi             
+mlflow-c4bc45dff-bdwnl                2m           372Mi           
+redis-758cdb88bc-9h4cm                7m           12Mi            
+summarizer-service-5c8df5b858-gnft2   593m         1905Mi          
+1797705844
+NAME                                  CPU(cores)   MEMORY(bytes)   
+asr-service-548d9bdcfb-tkbxg          1588m        728Mi           
+backend-api-d9c67b46c-pjvfv           9m           60Mi            
+frontend-59677555b8-rctnq             2m           9Mi             
+mlflow-c4bc45dff-bdwnl                3m           372Mi           
+redis-758cdb88bc-9h4cm                7m           12Mi            
+summarizer-service-5c8df5b858-gnft2   17m          1827Mi          
+1797705860
+NAME                                  CPU(cores)   MEMORY(bytes)   
+asr-service-548d9bdcfb-tkbxg          1652m        771Mi           
+backend-api-d9c67b46c-pjvfv           7m           60Mi            
+frontend-59677555b8-rctnq             1m           9Mi             
+mlflow-c4bc45dff-bdwnl                3m           372Mi           
+redis-758cdb88bc-9h4cm                7m           12Mi            
+summarizer-service-5c8df5b858-gnft2   608m         1828Mi          
+1797705875
+NAME                                  CPU(cores)   MEMORY(bytes)   
+asr-service-548d9bdcfb-tkbxg          1603m        668Mi           
+backend-api-d9c67b46c-pjvfv           7m           60Mi            
+frontend-59677555b8-rctnq             2m           9Mi             
+mlflow-c4bc45dff-bdwnl                2m           372Mi           
+redis-758cdb88bc-9h4cm                7m           12Mi            
+summarizer-service-5c8df5b858-gnft2   376m         1827Mi          
+1797705890
+NAME                                  CPU(cores)   MEMORY(bytes)   
+asr-service-548d9bdcfb-tkbxg          1704m        668Mi           
+backend-api-d9c67b46c-pjvfv           7m           61Mi            
+frontend-59677555b8-rctnq             2m           9Mi             
+mlflow-c4bc45dff-bdwnl                2m           372Mi           
+redis-758cdb88bc-9h4cm                6m           12Mi            
+summarizer-service-5c8df5b858-gnft2   247m         1828Mi          
+1797705905
+NAME                                  CPU(cores)   MEMORY(bytes)   
+asr-service-548d9bdcfb-tkbxg          1614m        754Mi           
+backend-api-d9c67b46c-pjvfv           8m           61Mi            
+frontend-59677555b8-rctnq             2m           9Mi             
+mlflow-c4bc45dff-bdwnl                3m           372Mi           
+redis-758cdb88bc-9h4cm                7m           12Mi            
+summarizer-service-5c8df5b858-gnft2   461m         1828Mi          

@@ -1,0 +1,1 @@
+pod/asr-service-74b8646d5b-t9fs5 usage_usec 606604932 user_usec 410967223 system_usec 195637708 nice_usec 0 nr_periods 6098 nr_throttled 5950 throttled_usec 138630828 nr_bursts 0 burst_usec 0 

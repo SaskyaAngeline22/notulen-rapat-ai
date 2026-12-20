@@ -1,0 +1,1 @@
+pod/asr-service-58f44856f8-tfnbf usage_usec 31836770 user_usec 20376534 system_usec 11460236 nice_usec 0 nr_periods 206 nr_throttled 38 throttled_usec 2516275 nr_bursts 0 burst_usec 0 

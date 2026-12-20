@@ -1,0 +1,1 @@
+pod/asr-service-788d9c44d6-vh696 usage_usec 26456469 user_usec 17129668 system_usec 9326800 nice_usec 0 nr_periods 162 nr_throttled 0 throttled_usec 0 nr_bursts 0 burst_usec 0 

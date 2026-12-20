@@ -1,1 +1,2 @@
-asr-service-68d5ccc647-n8nkc restart=0 lastReason=- exit=-
+asr-service-6cc8c77854-l2lhm restart=0 lastReason=- exit=-
+asr-service-6cc8c77854-rw2kf restart=0 lastReason=- exit=-

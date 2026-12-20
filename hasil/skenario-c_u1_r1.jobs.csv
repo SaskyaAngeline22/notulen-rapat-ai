@@ -1,0 +1,16 @@
+id,status,audio_seconds,asr_seconds,rtf,worker,e2e_seconds
+5a1ffd688c8a,done,60.0,29.22,0.487,asr-service-f6c858897-4vnsf,106.38
+daf9593d08c6,done,60.0,26.02,0.434,asr-service-f6c858897-4vnsf,30.12
+22e672e22e7b,done,60.0,26.05,0.434,asr-service-f6c858897-4vnsf,32.13
+df1f7206b84c,done,60.0,26.04,0.434,asr-service-f6c858897-4vnsf,32.12
+1733338a4838,done,60.0,25.58,0.426,asr-service-f6c858897-4vnsf,32.12
+4e5c9be43c05,done,60.0,25.59,0.427,asr-service-f6c858897-4vnsf,32.11
+509b37dc6718,done,60.0,25.39,0.423,asr-service-f6c858897-4vnsf,32.12
+1e087876bcf8,done,60.0,25.95,0.432,asr-service-f6c858897-4vnsf,32.11
+f77395b6c39b,done,60.0,25.71,0.429,asr-service-f6c858897-4vnsf,32.11
+8ea09886efb0,done,60.0,25.81,0.43,asr-service-f6c858897-4vnsf,32.12
+96de9746d57b,done,60.0,25.37,0.423,asr-service-f6c858897-4vnsf,32.12
+a3fa7ed12110,done,60.0,25.97,0.433,asr-service-f6c858897-4vnsf,32.12
+c063348e2710,done,60.0,25.37,0.423,asr-service-f6c858897-4vnsf,30.11
+d8fbd51f7672,done,60.0,26.2,0.437,asr-service-f6c858897-4vnsf,32.12
+6066994cbce9,done,60.0,25.93,0.432,asr-service-f6c858897-4vnsf,32.12

@@ -1,0 +1,1 @@
+pod/asr-service-589778d848-vwwjx usage_usec 1021307896 user_usec 707056706 system_usec 314251189 nice_usec 0 nr_periods 6166 nr_throttled 0 throttled_usec 0 nr_bursts 0 burst_usec 0 

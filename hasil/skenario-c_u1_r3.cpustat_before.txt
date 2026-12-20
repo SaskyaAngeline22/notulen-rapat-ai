@@ -1,0 +1,1 @@
+pod/asr-service-f6c858897-4vnsf usage_usec 1671306433 user_usec 1124862907 system_usec 546443526 nice_usec 0 nr_periods 10031 nr_throttled 0 throttled_usec 0 nr_bursts 0 burst_usec 0 

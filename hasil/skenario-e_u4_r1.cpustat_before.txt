@@ -1,1 +1,1 @@
-pod/asr-service-68d5ccc647-n8nkc usage_usec 10241385 user_usec 5980027 system_usec 4261357 nice_usec 0 nr_periods 88 nr_throttled 26 throttled_usec 2857409 nr_bursts 0 burst_usec 0 
+pod/asr-service-6cc8c77854-l2lhm usage_usec 9268385 user_usec 4751513 system_usec 4516871 nice_usec 0 nr_periods 85 nr_throttled 22 throttled_usec 689595 nr_bursts 0 burst_usec 0 

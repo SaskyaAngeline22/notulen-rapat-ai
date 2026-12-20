@@ -51,10 +51,10 @@ Jalankan skrip, lalu isi tabel hasil pengamatan Anda:
 
 | Uji | Perintah inti | Hasil yang diharapkan | Hasil pengamatan |
 |---|---|---|---|
-| Batas terlihat | `--memory=64m --cpus=0.5 --pids-limit=20` | `memory.max=67108864`, `cpu.max=50000 100000`, `pids.max=20` | |
-| OOM kill | `bytearray(200 MiB)` pada limit 64 MiB | exit **137**, `OOMKilled=true` | |
-| CPU throttle | busy-loop 5 dtk pada 0.5 CPU | `nr_throttled` > 0, loop tetap selesai tapi lebih lambat | |
-| PID limit | 40 thread pada `pids.max=20` | `RuntimeError: can't start new thread` | |
+| Batas terlihat | `--memory=64m --cpus=0.5 --pids-limit=20` | `memory.max=67108864`, `cpu.max=50000 100000`, `pids.max=20` | memory.max=67108864, cpu.max=50000 100000, pids.max=20 (sesuai harapan) |
+| OOM kill | `bytearray(200 MiB)` pada limit 64 MiB | exit **137**, `OOMKilled=true` | exit 137; docker inspect OOMKilled=false; dmesg: Memory cgroup out of memory, Killed process (python), anon-rss ±64 MiB, constraint=CONSTRAINT_MEMCG |
+| CPU throttle | busy-loop 5 dtk pada 0.5 CPU | `nr_throttled` > 0, loop tetap selesai tapi lebih lambat | nr_periods=52, nr_throttled=50, throttled_usec=2493217; loop selesai tetapi tertahan ±2,5 dtk dari 5 dtk |
+| PID limit | 40 thread pada `pids.max=20` | `RuntimeError: can't start new thread` | gagal pada thread ke-20: RuntimeError can't start new thread |
 
 **Cara membaca exit code 137:** `128 + 9`, yaitu proses mati karena sinyal 9 (SIGKILL). Penyebabnya bisa OOM killer *atau* `docker stop` yang kehabisan grace period; bedakan lewat `docker inspect -f '{{.State.OOMKilled}}'`.
 
@@ -143,10 +143,10 @@ Butuh rekaman ucapan nyata minimal 1-2 menit (milik peran 1 di data uji). Audio 
 | Skenario | Cara | Hasil yang diharapkan | Hasil pengamatan |
 |---|---|---|---|
 | Requeue | `signal-test.sh rapat.wav requeue` | log "dikembalikan ke antrean", exit **0**, status job `queued`; setelah worker naik lagi, job selesai | exit 0, lama stop 19,6 dtk, job kembali `queued` lalu `done` setelah worker dinyalakan (audio TTS 9 mnt 37 dtk) |
-| Drain | `signal-test.sh rapat.wav drain` (naikkan grace period > durasi job) | job lanjut sampai `summarizing`/`done`, exit **0**, waktu stop ≈ sisa durasi job | |
-| Grace terlalu pendek (drain) | `docker compose stop -t 2 asr-service` | SIGKILL, exit **137**, job tertinggal di `jobs:processing` | |
-| Nginx SIGQUIT vs SIGTERM | unggah file besar, lalu `docker kill -s SIGQUIT` vs `-s SIGTERM` pada `frontend` | SIGQUIT: unggahan tuntas; SIGTERM: terputus | |
-| Kontrol negatif shell-form | ubah `CMD` backend-api ke shell-form, build, stop | tidak ada log "SIGTERM diterima", stop ≈ 10 dtk, exit **137** | |
+| Drain | `signal-test.sh rapat.wav drain` (naikkan grace period > durasi job) | job lanjut sampai `summarizing`/`done`, exit **0**, waktu stop ≈ sisa durasi job | exit 0, lama stop 150,6 dtk, transkripsi tuntas (log: graceful shutdown selesai); job failed karena summarizer tidak dijalankan pada uji ini (batasan RAM) |
+| Grace terlalu pendek (drain) | `docker compose stop -t 2 asr-service` | SIGKILL, exit **137**, job tertinggal di `jobs:processing` | exit 137, lama stop 2,4 dtk, job tertinggal di jobs:processing; log berhenti di tengah transkripsi |
+| Nginx SIGQUIT vs SIGTERM | unggah file besar, lalu `docker kill -s SIGQUIT` vs `-s SIGTERM` pada `frontend` | SIGQUIT: unggahan tuntas; SIGTERM: terputus | tidak diuji (butuh service frontend) |
+| Kontrol negatif shell-form | ubah `CMD` backend-api ke shell-form, build, stop | tidak ada log "SIGTERM diterima", stop ≈ 10 dtk, exit **137** | tidak diuji (butuh build ulang backend-api) |
 
 Exit code yang perlu dikenali: `0` normal, `137` = SIGKILL (128+9), `143` = SIGTERM tidak ditangani (128+15).
 

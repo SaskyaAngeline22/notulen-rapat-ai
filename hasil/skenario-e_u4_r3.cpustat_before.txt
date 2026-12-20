@@ -1,0 +1,2 @@
+pod/asr-service-6cc8c77854-l2lhm usage_usec 1436815515 user_usec 1192787666 system_usec 244027848 nice_usec 0 nr_periods 12515 nr_throttled 102 throttled_usec 971739 nr_bursts 0 burst_usec 0 
+pod/asr-service-6cc8c77854-rw2kf usage_usec 1374988942 user_usec 1145452060 system_usec 229536882 nice_usec 0 nr_periods 12072 nr_throttled 39 throttled_usec 137123 nr_bursts 0 burst_usec 0 

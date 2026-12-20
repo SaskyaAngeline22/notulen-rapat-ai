@@ -1,0 +1,1 @@
+pod/asr-service-7d47d7646f-nn5hz usage_usec 3056328966 user_usec 2127674252 system_usec 928654713 nice_usec 0 nr_periods 18471 nr_throttled 0 throttled_usec 0 nr_bursts 0 burst_usec 0 
